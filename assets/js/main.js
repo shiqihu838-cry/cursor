@@ -138,4 +138,34 @@
       });
     }
   });
+
+  // Let's Talk 区块：绕左下角旋转（不 skew），字体图片不变形，旋出视口的被裁掉
+  var talkSection = document.getElementById('talkSection');
+  var talkWrap = talkSection && talkSection.parentElement;
+  var rotateMaxDeg = 12;
+  var tiltRange = 600;
+
+  function updateTalkTilt() {
+    if (!talkSection || !talkWrap) return;
+    var scrollY = window.scrollY;
+    var wrapRect = talkWrap.getBoundingClientRect();
+    var wrapTop = wrapRect.top + scrollY;
+    var wrapHeight = talkWrap.offsetHeight;
+    var viewHeight = window.innerHeight;
+    var tiltStart = wrapTop + wrapHeight - viewHeight;
+    var tiltEnd = tiltStart + tiltRange;
+    var angle = 0;
+    if (scrollY >= tiltEnd) {
+      angle = rotateMaxDeg;
+    } else if (scrollY > tiltStart) {
+      angle = ((scrollY - tiltStart) / tiltRange) * rotateMaxDeg;
+    }
+    talkSection.style.transform = 'rotate(-' + angle + 'deg)';
+  }
+
+  function onScrollTalkTilt() {
+    requestAnimationFrame(updateTalkTilt);
+  }
+  window.addEventListener('scroll', onScrollTalkTilt, { passive: true });
+  updateTalkTilt();
 })();
