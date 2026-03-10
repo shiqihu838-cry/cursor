@@ -24,7 +24,10 @@
 
   // 顶栏随背景切换：深色区白+黄，浅色区黑+黄
   var navBar = document.querySelector('.header.nav-bar');
+  var edgeFooterBar = document.querySelector('.edge-footer-bar');
   if (navBar) {
+    var blurLayer = null;
+
     function updateNavBarTheme() {
       var y = 50;
       var x = window.innerWidth / 2;
@@ -33,12 +36,189 @@
       navBar.style.pointerEvents = '';
       if (!el) return;
       var overLight = el.closest('.archive, .talk-section, .talk-section-wrap, .footer-studio');
-      navBar.classList.toggle('is-over-light', !!overLight);
+      var isOverLight = !!overLight;
+      navBar.classList.toggle('is-over-light', isOverLight);
+
+      // 同步模糊层的配色：深色背景时用灰白渐变，白底时用浅灰渐变
+      if (blurLayer) {
+        blurLayer.classList.toggle('nav-blur-layer--light-bg', isOverLight);
+        blurLayer.classList.toggle('nav-blur-layer--dark-bg', !isOverLight);
+      }
+
+      // 同步底部悬浮尾栏的配色（根据当前视口中心偏下区域是深还是浅）
+      if (edgeFooterBar) {
+        var bx = window.innerWidth / 2;
+        var by = window.innerHeight - 10;
+        // 临时禁用顶部导航和尾栏的点击，以便正确探测底下的内容区域
+        var prevNavPtr = navBar.style.pointerEvents;
+        var prevFooterPtr = edgeFooterBar.style.pointerEvents;
+        navBar.style.pointerEvents = 'none';
+        edgeFooterBar.style.pointerEvents = 'none';
+        var elBottom = document.elementFromPoint(bx, by);
+        navBar.style.pointerEvents = prevNavPtr || '';
+        edgeFooterBar.style.pointerEvents = prevFooterPtr || '';
+        var overLightBottom = elBottom && elBottom.closest('.archive, .talk-section, .talk-section-wrap, .footer-studio');
+        edgeFooterBar.classList.toggle('edge-footer-bar--over-light', !!overLightBottom);
+      }
     }
-    window.addEventListener('scroll', function () { requestAnimationFrame(updateNavBarTheme); }, { passive: true });
-    window.addEventListener('resize', updateNavBarTheme);
+
+    // 顶部模糊层：只做模糊，从上到下渐弱，不限制在顶栏高度内
+    blurLayer = document.createElement('div');
+    blurLayer.className = 'nav-blur-layer nav-blur-layer--dark-bg';
+    document.body.appendChild(blurLayer);
+
+    var lastScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var lastTime = performance.now();
+    var blurAmount = 0; // px（当前应用的模糊）
+    var blurHeight = 0; // px（当前应用的高度）
+    var targetBlur = 0;
+    var targetHeight = 0;
+    var minBlur = 5;
+    var maxBlur = 20;
+    var minHeight = 80;
+    var maxHeight = 190;
+    var decay = 0.55;
+
+    function updateBlurTargets() {
+      var currentY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var now = performance.now();
+      var dy = currentY - lastScrollY;
+      var dt = Math.max(16, now - lastTime);
+
+      // 仅在向上滚动时（dy < 0）根据速度增加模糊范围
+      if (dy < 0 && currentY > 20) {
+        var velocity = (-dy) / dt; // 向上滚动速度，单位：px/ms
+        // 轻微滑动几乎不触发，只有明显且快速的上滑才触发
+        var intensity = Math.min(1, Math.max(0, velocity * 34 - 0.16));
+        targetBlur = minBlur + intensity * (maxBlur - minBlur);
+        targetHeight = minHeight + intensity * (maxHeight - minHeight);
+      } else {
+        // 向下滚动时立即开始衰减
+        if (dy > 0) {
+          targetBlur *= decay;
+          targetHeight *= decay;
+        }
+      }
+
+      lastScrollY = currentY;
+      lastTime = now;
+    }
+
+    function applyBlurStyles() {
+      // 时间维度的衰减：即使不滚动，也在 ~0.5s 内收回
+      targetBlur *= 0.9;
+      targetHeight *= 0.9;
+
+      // 简单的缓动，让模糊变化更顺滑
+      blurAmount += (targetBlur - blurAmount) * 0.18;
+      blurHeight += (targetHeight - blurHeight) * 0.18;
+
+      if (blurAmount < 0.5 || blurHeight < 10) {
+        blurLayer.classList.remove('is-active');
+        blurLayer.style.setProperty('--nav-blur-radius', '0px');
+        blurLayer.style.setProperty('--nav-blur-height', minHeight + 'px');
+      } else {
+        blurLayer.classList.add('is-active');
+        blurLayer.style.setProperty('--nav-blur-radius', blurAmount.toFixed(1) + 'px');
+        blurLayer.style.setProperty('--nav-blur-height', Math.max(minHeight, Math.min(maxHeight, blurHeight)).toFixed(0) + 'px');
+      }
+
+      requestAnimationFrame(applyBlurStyles);
+    }
+
+    window.addEventListener('scroll', function () {
+      requestAnimationFrame(function () {
+        updateNavBarTheme();
+        updateBlurTargets();
+      });
+    }, { passive: true });
+
+    window.addEventListener('resize', function () {
+      updateNavBarTheme();
+    });
+
+    // 初始一帧
     updateNavBarTheme();
+    updateBlurTargets();
+    applyBlurStyles();
   }
+
+  // 整屏滚动吸附：仅对第二张及之后的项目卡片生效；滑动到两屏中间时比较可见高度，自动滚到更大的一块；缓慢进、缓慢出
+  (function () {
+    var allCards = document.querySelectorAll('.page-home .project-card');
+    var snapSections = [];
+    for (var i = 1; i < allCards.length; i++) snapSections.push(allCards[i]);
+    if (!snapSections.length) return;
+
+    var snapTimer = null;
+    var isSnapping = false;
+    var lastSnapped = null;
+    var lastSnapTime = 0;
+    var SNAP_DELAY = 30;
+    var SNAP_DURATION_MS = 950;
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function scheduleSnap() {
+      if (isSnapping) return;
+      if (snapTimer) clearTimeout(snapTimer);
+      snapTimer = setTimeout(doSnap, SNAP_DELAY);
+    }
+
+    function doSnap() {
+      snapTimer = null;
+      var viewportH = window.innerHeight;
+      var bestSection = null;
+      var bestVisible = 0;
+
+      for (var j = 0; j < snapSections.length; j++) {
+        var rect = snapSections[j].getBoundingClientRect();
+        var visibleTop = Math.max(rect.top, 0);
+        var visibleBottom = Math.min(rect.bottom, viewportH);
+        var visibleHeight = visibleBottom - visibleTop;
+        if (visibleHeight > bestVisible) {
+          bestVisible = visibleHeight;
+          bestSection = snapSections[j];
+        }
+      }
+
+      if (!bestSection || bestVisible < viewportH * 0.4) return;
+
+      var targetTop = window.pageYOffset + bestSection.getBoundingClientRect().top;
+      var startY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var distance = Math.abs(targetTop - startY);
+
+      // 距离太小：说明用户在做细微微调，不要强制吸附，避免左右来回抖动
+      if (distance < viewportH * 0.18) return;
+
+      // 同一个区块在短时间内已经吸附过一次，不要立刻再吸一次（减小来回吸附）
+      var now = performance.now();
+      if (lastSnapped === bestSection && (now - lastSnapTime) < 700) return;
+
+      isSnapping = true;
+      lastSnapped = bestSection;
+      lastSnapTime = now;
+      var startTime = performance.now();
+
+      function tick() {
+        var elapsed = performance.now() - startTime;
+        var t = Math.min(1, elapsed / SNAP_DURATION_MS);
+        var eased = easeOutCubic(t);
+        var y = startY + (targetTop - startY) * eased;
+        window.scrollTo(0, y);
+        if (t < 1) requestAnimationFrame(tick);
+        else isSnapping = false;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('scroll', function () {
+      if (isSnapping) return;
+      scheduleSnap();
+    }, { passive: true });
+  })();
 
   // Scroll-triggered visibility
   var observerOpts = { threshold: 0.2, rootMargin: '0px 0px -50px 0px' };
@@ -179,6 +359,15 @@
       angle = ((scrollY - tiltStart) / tiltRange) * rotateMaxDeg;
     }
     talkSection.style.transform = 'rotate(-' + angle + 'deg)';
+
+    // 同步底部悬浮尾栏的淡出：当进入旋转区间时，缓慢收起并消失
+    if (edgeFooterBar) {
+      if (scrollY > tiltStart - viewHeight * 0.1) {
+        edgeFooterBar.classList.add('edge-footer-bar--hidden');
+      } else {
+        edgeFooterBar.classList.remove('edge-footer-bar--hidden');
+      }
+    }
   }
 
   function onScrollTalkTilt() {

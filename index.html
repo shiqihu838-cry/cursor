@@ -29,6 +29,18 @@
 
   <main>
     <section class="hero-grid">
+      <div class="hero-video-underlay">
+        <div class="showreel-video-shell">
+          <video class="showreel-video" playsinline muted loop>
+            <!-- TODO: 替换为你的实际视频文件 -->
+            <source src="assets/videos/showreel.mp4" type="video/mp4">
+          </video>
+          <div class="showreel-mask-layer">
+            <div class="showreel-mask-surface"></div>
+          </div>
+        </div>
+      </div>
+
       <section class="hero-left">
         <h1 class="hero-name">
           <span>Adam</span>
@@ -61,7 +73,6 @@
 
       <section class="hero-center">
         <div class="showreel-block">
-          <div class="showreel-placeholder-block"></div>
           <button class="play-showreel-btn">
             <span class="play-icon"></span>
             Play Showreel
@@ -332,5 +343,14 @@
       </div>
     </div>
   </footer>
+
+  <div class="edge-footer-bar">
+    <div class="edge-footer-bar__left">
+      Open to freelance, contract or full-time… <a href="contact.html" class="edge-footer-link">Schedule a call</a>
+    </div>
+    <div class="edge-footer-bar__right">
+      6 full cases · 76 archive fragments
+    </div>
+  </div>
 </body>
 </html>
