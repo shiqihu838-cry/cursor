@@ -5,15 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About — grilledpixels</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
 </head>
-<body>
+<body class="page-about">
   <div class="loading" id="loading">
     <span class="loading-text">0%</span>
   </div>
 
   <header class="header nav-bar">
-    <a href="index.html" class="logo">grilledpixels</a>
+    <a href="index.html" class="logo">
+      <img class="logo-img logo-img--dark" src="assets/images/作品集logo-05.png" alt="grilledpixels">
+      <img class="logo-img logo-img--light" src="assets/images/作品集logo-04.png" alt="">
+    </a>
     <nav class="nav-links-inline">
       <a href="index.html" class="nav-link">Project</a>
       <a href="about.html" class="nav-link is-active">About</a>
@@ -21,26 +27,86 @@
     </nav>
   </header>
 
-  <main>
-    <section class="about-section" id="about">
-      <div class="section-label">What I do</div>
-      <h2 class="section-title">I create high-impact digital experiences for brands, websites and digital products</h2>
-      <div class="section-label">Services</div>
-      <ul class="services-list">
-        <li>Video & Animation</li>
-        <li>eCommerce, Product, 3D, WebGL</li>
-        <li>Web Development (React/Nextjs)</li>
-        <li>UX / UI Design</li>
-        <li>Creative Direction & Strategy</li>
-        <li>Branding</li>
-      </ul>
-    </section>
+  <main class="about-page">
+    <div class="about-layout">
+      <div class="about-main">
+        <div class="about-photo-placeholder" aria-hidden="true">
+          <span class="about-photo-placeholder-text">Photo</span>
+        </div>
+        <div class="about-content">
+          <span class="about-section-num">001</span>
+          <div class="about-body">
+            <p>Grilled Pixels is the design practice of Adam Roberts. As a digital designer with a background in art & photography, I help brands express their unique voice through identity-driven products, digital experiences and design systems.</p>
+            <p>Not only that, but I also leverage the power of React & Nextjs, to develop enhanced experiences to the user, paying special attention to motion, sound and even 3D / Webgl.</p>
+            <p>I have 25 years experience in creating brands and digital products, stores and experiences with impeccable performance and undeniable value.</p>
+            <p>Projects can be done directly with clients or in a supporting role for design studios globally. To name a few I've helped so far; L+R, Rareview, Alan Klein, Engage DC, Baal Spots, Fortnight and many more.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="about-sidebar">
+        <div class="about-sidebar-block">
+          <h3 class="about-sidebar-heading">Currently</h3>
+          <p class="about-sidebar-text"><strong>Freelancing</strong></p>
+          <p class="about-sidebar-text">Recently Designer at Yuga Labs</p>
+          <p class="about-sidebar-text">Previously Head of Design @ Eiger</p>
+          <p class="about-sidebar-text">Co-founder @ 12 Studio</p>
+          <p class="about-sidebar-text">Co-founder @ Finkee</p>
+          <p class="about-sidebar-text">Co-founder @ Supervoice</p>
+        </div>
+        <div class="about-sidebar-block">
+          <h3 class="about-sidebar-heading">Experience</h3>
+          <p class="about-sidebar-text">27 years</p>
+          <p class="about-sidebar-text">Since 1999</p>
+        </div>
+        <div class="about-sidebar-block">
+          <h3 class="about-sidebar-heading">Selected Clients</h3>
+          <p class="about-sidebar-text">Accredible</p>
+          <p class="about-sidebar-text">Alan Klein</p>
+          <p class="about-sidebar-text">AOA</p>
+          <p class="about-sidebar-text">Avidian Wealth</p>
+          <p class="about-sidebar-text">Baal & Spots</p>
+          <p class="about-sidebar-text">British Online Archives</p>
+          <p class="about-sidebar-text">L+R</p>
+          <p class="about-sidebar-text">RareView</p>
+          <p class="about-sidebar-text">Fortnight</p>
+        </div>
+        <div class="about-sidebar-block">
+          <h3 class="about-sidebar-heading">Contact</h3>
+          <p class="about-sidebar-text"><a href="mailto:info@grilledpixels.com" class="about-link">info@grilledpixels.com</a></p>
+          <p class="about-sidebar-text"><a href="contact.html" class="about-link">Schedule a call</a></p>
+        </div>
+        <div class="about-sidebar-block">
+          <h3 class="about-sidebar-heading">Social</h3>
+          <p class="about-sidebar-text">LinkedIn · Dribbble · Instagram</p>
+        </div>
+        <div class="about-sidebar-block">
+          <h3 class="about-sidebar-heading">Expertise</h3>
+          <div class="about-expertise-tags">
+            <span class="about-tag">Digital Direction</span>
+            <span class="about-tag">Art Direction</span>
+            <span class="about-tag">Branding</span>
+            <span class="about-tag">Brand Identity</span>
+            <span class="about-tag">Copywriting</span>
+            <span class="about-tag">Product Design</span>
+            <span class="about-tag">Design Systems</span>
+            <span class="about-tag">UX/UI</span>
+            <span class="about-tag">User Testing</span>
+            <span class="about-tag">User Flows</span>
+            <span class="about-tag">3D Modelling</span>
+          </div>
+          <p class="about-sidebar-meta">6 full cases • 76 archive fragments</p>
+        </div>
+      </aside>
+    </div>
 
-    <section class="about-section" id="dot">
-      <div class="section-label">D.O.T</div>
-      <h2 class="section-title">Digital. Original. Thoughtful.</h2>
-      <p class="section-body">A collection of experiments and explorations.</p>
-    </section>
+    <div class="about-ticker" aria-hidden="true">
+      <div class="about-ticker-row">
+        <div class="about-ticker-track">
+          <span class="about-ticker-content">Let's work together • Let's work together • Let's work together • Let's work together • Let's work together • Let's work together • </span>
+          <span class="about-ticker-content">Let's work together • Let's work together • Let's work together • Let's work together • Let's work together • Let's work together • </span>
+        </div>
+      </div>
+    </div>
   </main>
 
   <footer class="footer">
