@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
 </head>
 <body class="page-home">
@@ -21,7 +21,7 @@
       <img class="logo-img logo-img--light" src="assets/images/作品集logo-04.png" alt="" aria-hidden="true">
     </a>
     <nav class="nav-links-inline">
-      <a href="index.html" class="nav-link is-active">Project</a>
+      <a href="index.html" class="nav-link is-active">Projects</a>
       <a href="about.html" class="nav-link">About</a>
       <a href="contact.html" class="nav-link">Contact</a>
     </nav>
@@ -31,7 +31,7 @@
     <section class="hero-grid">
       <div class="hero-video-underlay">
         <div class="showreel-video-shell">
-          <video class="showreel-video" playsinline muted loop>
+          <video class="showreel-video" playsinline muted loop autoplay>
             <!-- TODO: 替换为你的实际视频文件 -->
             <source src="assets/videos/showreel.mp4" type="video/mp4">
           </video>
@@ -42,31 +42,40 @@
       </div>
 
       <section class="hero-left">
-        <h1 class="hero-name">
-          <span>Adam</span>
-          <span>Roberts</span>
-        </h1>
-        <p class="hero-bio">Grilled Pixels is my personal brand - I came up with it in 2004 based on "cooking up ideas"</p>
+        <h2 class="hero-title">
+          <span class="hero-title-design">Shiqihu</span><br>
+          <span class="hero-title-code">Hello World!</span>
+        </h2>
+        <p class="hero-bio">Portfolio of Shiqihu- blending AI technology, visual design and code-driven experiences.</p>
       </section>
 
       <section class="hero-mid-left">
-        <h2 class="hero-title">Design & Engineering</h2>
+        <h2 class="hero-title">
+          <span class="hero-title-design">Design&</span><br>
+          <span class="hero-title-code">Code Technology</span>
+        </h2>
       </section>
 
-      <section class="hero-mid-right">
-        <div class="hero-what">
-          <h3 class="hero-section-label">What I do</h3>
-          <p class="hero-section-body">I create high-impact digital experiences for brands, websites and digital products</p>
+      <section class="hero-what">
+        <div class="hero-meta-block">
+          <h3 class="hero-section-label hero-section-label-what">What can I do</h3>
+          <p class="hero-section-body">
+            Having comprehensive abilities<br>
+            in brand building, visual<br>
+            illustration, font design,<br>
+            and web design.
+          </p>
         </div>
-        <div class="hero-services">
-          <h3 class="hero-section-label">Services</h3>
-          <ul class="hero-services-list">
-            <li>Branding</li>
-            <li>Creative Direction & Strategy</li>
-            <li>UX / UI Design</li>
-            <li>Web Development (React/Nextjs)</li>
-            <li>eCommerce, Product, 3D, WebGL</li>
-            <li>Video & Animation</li>
+      </section>
+
+      <section class="hero-honor">
+        <div class="hero-meta-block">
+          <h3 class="hero-section-label hero-section-label-honor">My honor</h3>
+          <ul class="hero-honor-list">
+            <li>14th “Challenge Cup” Team Gold<br>Award, China Academy of Art</li>
+            <li>2024: Marie Art Team Scholarship</li>
+            <li>Individual Scholarship, China<br>Academy of Art</li>
+            <li>Oriental Aesthetics National<br>Rhyme Cup</li>
           </ul>
         </div>
       </section>
@@ -81,19 +90,45 @@
       </section>
 
       <section class="hero-headline">
-        <h1 class="hero-main-headline">I bring the unexpected to brand & digital experiences</h1>
+        <h1 class="hero-main-headline">
+          <span class="hero-headline-portfolio">Portfolio</span><br>
+          <span class="hero-headline-name">Shiqihu | 2026</span><br>
+          <span class="hero-headline-ai">AI Technology&</span><br>
+          <span class="hero-headline-visual">Visual Design</span>
+        </h1>
+      </section>
+
+      <!-- Skills strip: CURSOR / PS & AI / BLENDER & SPLINE -->
+      <section class="hero-skills">
+        <div class="skills-strip">
+          <span class="skills-pill">CURSOR</span>
+          <span class="skills-pill">PS &amp; AI</span>
+          <span class="skills-pill">BLENDER &amp; SPLINE</span>
+        </div>
       </section>
     </section>
+
+    <!-- Showreel 全屏播放覆盖层（保留顶栏和底栏，仅中间内容覆盖） -->
+    <div class="showreel-overlay" id="showreelOverlay" aria-hidden="true">
+      <div class="showreel-overlay-inner">
+        <video class="showreel-overlay-video" id="showreelOverlayVideo" playsinline>
+          <source src="assets/videos/showreel.mp4" type="video/mp4">
+        </video>
+      </div>
+      <button class="showreel-close-btn" id="showreelCloseBtn">Close</button>
+    </div>
 
     <section class="projects" id="work">
       <article class="project-card" data-project="finkee">
         <div class="project-bg">
-          <div class="placeholder">Finkee • placeholder</div>
+          <video class="project-bg-video" autoplay muted loop playsinline>
+            <source src="assets/videos/finkee-bg.mp4" type="video/mp4">
+          </video>
         </div>
         <div class="project-content">
           <div class="project-scroll-text">
-            <span class="project-scroll-inner">Finkee • Finkee • Finkee • Finkee • Finkee • Finkee • </span>
-            <span class="project-scroll-inner">Finkee • Finkee • Finkee • Finkee • Finkee • Finkee • </span>
+            <span class="project-scroll-inner">RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • </span>
+            <span class="project-scroll-inner">RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • </span>
           </div>
           <div class="project-tags">
             <span class="project-tag">SaaS App</span>
@@ -107,15 +142,16 @@
             <span class="project-tag">Nextjs</span>
           </div>
           <div class="project-actions">
-            <span class="coming-soon">Coming soon</span>
+            <button class="quick-breakdown-btn" data-project="finkee">
+              <span class="quick-breakdown-btn__icon"></span>
+              <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
+            </button>
           </div>
         </div>
       </article>
 
       <article class="project-card" data-project="otherside">
-        <div class="project-bg">
-          <div class="placeholder">Otherside • placeholder</div>
-        </div>
+        <div class="project-bg"></div>
         <div class="project-content">
           <div class="project-scroll-text">
             <span class="project-scroll-inner">Otherside • Otherside • Otherside • Otherside • Otherside • Otherside • </span>
@@ -131,16 +167,16 @@
             <span class="project-tag">Framer</span>
           </div>
           <div class="project-actions">
-            <button class="btn-listen">Listen</button>
-            <a href="#" class="btn-view btn-expand">View</a>
+            <button class="quick-breakdown-btn" data-project="otherside">
+              <span class="quick-breakdown-btn__icon"></span>
+              <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
+            </button>
           </div>
         </div>
       </article>
 
       <article class="project-card" data-project="eiger">
-        <div class="project-bg">
-          <div class="placeholder">Eiger • placeholder</div>
-        </div>
+        <div class="project-bg"></div>
         <div class="project-content">
           <div class="project-scroll-text">
             <span class="project-scroll-inner">Eiger • Eiger • Eiger • Eiger • Eiger • Eiger • </span>
@@ -156,16 +192,16 @@
             <span class="project-tag">Globe.GL</span>
           </div>
           <div class="project-actions">
-            <button class="btn-listen">Listen</button>
-            <a href="#" class="btn-view btn-expand">View</a>
+            <button class="quick-breakdown-btn" data-project="eiger">
+              <span class="quick-breakdown-btn__icon"></span>
+              <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
+            </button>
           </div>
         </div>
       </article>
 
       <article class="project-card" data-project="supervoice">
-        <div class="project-bg">
-          <div class="placeholder">Supervoice • placeholder</div>
-        </div>
+        <div class="project-bg"></div>
         <div class="project-content">
           <div class="project-scroll-text">
             <span class="project-scroll-inner">Supervoice • Supervoice • Supervoice • Supervoice • Supervoice • Supervoice • </span>
@@ -181,16 +217,16 @@
             <span class="project-tag">Stripe</span>
           </div>
           <div class="project-actions">
-            <button class="btn-listen">Listen</button>
-            <a href="#" class="btn-view btn-expand">View</a>
+            <button class="quick-breakdown-btn" data-project="supervoice">
+              <span class="quick-breakdown-btn__icon"></span>
+              <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
+            </button>
           </div>
         </div>
       </article>
 
       <article class="project-card" data-project="retreater">
-        <div class="project-bg">
-          <div class="placeholder">Retreater • placeholder</div>
-        </div>
+        <div class="project-bg"></div>
         <div class="project-content">
           <div class="project-scroll-text">
             <span class="project-scroll-inner">Retreater • Retreater • Retreater • Retreater • Retreater • Retreater • </span>
@@ -203,16 +239,16 @@
             <span class="project-tag">Prototyping</span>
           </div>
           <div class="project-actions">
-            <button class="btn-listen">Listen</button>
-            <a href="#" class="btn-view btn-expand">View</a>
+            <button class="quick-breakdown-btn" data-project="retreater">
+              <span class="quick-breakdown-btn__icon"></span>
+              <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
+            </button>
           </div>
         </div>
       </article>
 
       <article class="project-card" data-project="photoscoper">
-        <div class="project-bg">
-          <div class="placeholder">Photoscoper • placeholder</div>
-        </div>
+        <div class="project-bg"></div>
         <div class="project-content">
           <div class="project-scroll-text">
             <span class="project-scroll-inner">Photoscoper • Photoscoper • Photoscoper • Photoscoper • Photoscoper • Photoscoper • </span>
@@ -227,16 +263,16 @@
             <span class="project-tag">Threejs</span>
           </div>
           <div class="project-actions">
-            <button class="btn-listen">Listen</button>
-            <a href="#" class="btn-view btn-expand">View</a>
+            <button class="quick-breakdown-btn" data-project="photoscoper">
+              <span class="quick-breakdown-btn__icon"></span>
+              <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
+            </button>
           </div>
         </div>
       </article>
 
       <article class="project-card" data-project="liquidcrystal">
-        <div class="project-bg">
-          <div class="placeholder">Liquid Crystal • placeholder</div>
-        </div>
+        <div class="project-bg"></div>
         <div class="project-content">
           <div class="project-scroll-text">
             <span class="project-scroll-inner">Liquid Crystal • Liquid Crystal • Liquid Crystal • Liquid Crystal • Liquid Crystal • Liquid Crystal • </span>
@@ -250,8 +286,10 @@
             <span class="project-tag">Conversational Form</span>
           </div>
           <div class="project-actions">
-            <button class="btn-listen">Listen</button>
-            <a href="#" class="btn-view btn-expand">View</a>
+            <button class="quick-breakdown-btn" data-project="liquidcrystal">
+              <span class="quick-breakdown-btn__icon"></span>
+              <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
+            </button>
           </div>
         </div>
       </article>

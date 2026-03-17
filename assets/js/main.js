@@ -231,6 +231,141 @@
     observer.observe(el);
   });
 
+  // Play Showreel 按钮：悬停时带一定距离的鼠标跟随
+  var showreelBlock = document.querySelector('.page-home .showreel-block');
+  var playShowreelBtn = document.querySelector('.page-home .play-showreel-btn');
+  var showreelOverlay = document.getElementById('showreelOverlay');
+  var showreelOverlayClose = document.getElementById('showreelCloseBtn');
+  var showreelOverlayVideo = document.getElementById('showreelOverlayVideo');
+
+  if (showreelBlock && playShowreelBtn) {
+    var followX = 0, followY = 0;
+    var targetFollowX = 0, targetFollowY = 0;
+    var followEase = 0.16;
+    var followStrength = 2;
+    var isOverBlock = false;
+
+    function updateFollow() {
+      followX += (targetFollowX - followX) * followEase;
+      followY += (targetFollowY - followY) * followEase;
+      playShowreelBtn.style.setProperty('--follow-x', followX + 'px');
+      playShowreelBtn.style.setProperty('--follow-y', followY + 'px');
+      requestAnimationFrame(updateFollow);
+    }
+    requestAnimationFrame(updateFollow);
+
+    showreelBlock.addEventListener('mousemove', function (e) {
+      isOverBlock = true;
+      var blockRect = showreelBlock.getBoundingClientRect();
+      var btnRect = playShowreelBtn.getBoundingClientRect();
+      var btnCenterX = btnRect.left + btnRect.width / 2;
+      var btnCenterY = btnRect.top + btnRect.height / 2;
+      var dx = e.clientX - btnCenterX;
+      var dy = e.clientY - btnCenterY;
+      targetFollowX = dx * followStrength;
+      targetFollowY = dy * followStrength;
+    });
+    showreelBlock.addEventListener('mouseleave', function () {
+      isOverBlock = false;
+      targetFollowX = 0;
+      targetFollowY = 0;
+    });
+
+    // 点击 PLAY SHOWREEL：打开覆盖层，在页面内播放作品集视频（不使用浏览器原生全屏）
+    playShowreelBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!showreelOverlay || !showreelOverlayVideo) return;
+
+      showreelOverlay.classList.add('is-active');
+      document.body.style.overflow = 'hidden';
+
+      try {
+        showreelOverlayVideo.currentTime = 0;
+        showreelOverlayVideo.muted = false;
+        var playPromise = showreelOverlayVideo.play && showreelOverlayVideo.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(function () {});
+        }
+      } catch (err) {}
+    });
+  }
+
+  // Showreel 覆盖层：关闭逻辑（按钮 / 点击背景 / ESC）
+  if (showreelOverlay && showreelOverlayVideo) {
+    function closeShowreelOverlay() {
+      showreelOverlay.classList.remove('is-active');
+      document.body.style.overflow = '';
+      try {
+        showreelOverlayVideo.pause();
+      } catch (err) {}
+    }
+
+    if (showreelOverlayClose) {
+      showreelOverlayClose.addEventListener('click', function () {
+        closeShowreelOverlay();
+      });
+    }
+
+    showreelOverlay.addEventListener('click', function (e) {
+      if (e.target === showreelOverlay) {
+        closeShowreelOverlay();
+      }
+    });
+
+    // CLOSE 按钮：轻微的鼠标跟随效果（在覆盖层范围内）
+    if (showreelOverlayClose) {
+      var closeFollowX = 0, closeFollowY = 0;
+      var closeTargetX = 0, closeTargetY = 0;
+      // 提高 ease + strength，让它几乎贴着鼠标移动（仍有限制最大位移）
+      var closeEase = 0.7;
+      var closeStrength = 0.16;
+      var closeMaxOffset = 40; // 按钮最多偏移约 40px
+      var closeActiveRadius = 140; // 只有鼠标在按钮附近这一半径内才开始响应
+
+      function updateCloseFollow() {
+        closeFollowX += (closeTargetX - closeFollowX) * closeEase;
+        closeFollowY += (closeTargetY - closeFollowY) * closeEase;
+        showreelOverlayClose.style.setProperty('--follow-x', closeFollowX + 'px');
+        showreelOverlayClose.style.setProperty('--follow-y', closeFollowY + 'px');
+        requestAnimationFrame(updateCloseFollow);
+      }
+      requestAnimationFrame(updateCloseFollow);
+
+      showreelOverlay.addEventListener('mousemove', function (e) {
+        var btnRect = showreelOverlayClose.getBoundingClientRect();
+        var btnCenterX = btnRect.left + btnRect.width / 2;
+        var btnCenterY = btnRect.top + btnRect.height / 2;
+        var dx = e.clientX - btnCenterX;
+        var dy = e.clientY - btnCenterY;
+        var distSq = dx * dx + dy * dy;
+
+        // 鼠标在按钮较远处时不跟随，按钮回到原位
+        if (distSq > closeActiveRadius * closeActiveRadius) {
+          closeTargetX = 0;
+          closeTargetY = 0;
+          return;
+        }
+
+        var rawX = dx * closeStrength;
+        var rawY = dy * closeStrength;
+        // 将最终偏移限制在 [-closeMaxOffset, closeMaxOffset] 范围内
+        closeTargetX = Math.max(-closeMaxOffset, Math.min(closeMaxOffset, rawX));
+        closeTargetY = Math.max(-closeMaxOffset, Math.min(closeMaxOffset, rawY));
+      });
+
+      showreelOverlay.addEventListener('mouseleave', function () {
+        closeTargetX = 0;
+        closeTargetY = 0;
+      });
+    }
+
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && showreelOverlay.classList.contains('is-active')) {
+        closeShowreelOverlay();
+      }
+    });
+  }
+
   // Contact modal (if exists on page)
   var contactModal = document.getElementById('contactModal');
   var modalClose = document.getElementById('modalClose');
@@ -299,18 +434,20 @@
     });
   }
 
-  // Project expand layer
+  // Project Quick Breakdown overlay
   var projectDetail = document.getElementById('projectDetail');
   var projectDetailClose = document.getElementById('projectDetailClose');
-  document.querySelectorAll('.btn-expand').forEach(function (btn) {
+  var quickButtons = document.querySelectorAll('.quick-breakdown-btn');
+
+  quickButtons.forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
-      if (projectDetail) {
-        projectDetail.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      }
+      if (!projectDetail) return;
+      projectDetail.classList.add('active');
+      document.body.style.overflow = 'hidden';
     });
   });
+
   if (projectDetailClose && projectDetail) {
     projectDetailClose.addEventListener('click', function () {
       projectDetail.classList.remove('active');
