@@ -479,6 +479,7 @@
   var talkWrap = talkSection && talkSection.parentElement;
   var rotateMaxDeg = 12;
   var tiltRange = 600;
+  var talkTranslateYPx = -48; // 白色区域上移约 48px，避免红色面积过大
 
   function updateTalkTilt() {
     if (!talkSection || !talkWrap) return;
@@ -495,11 +496,13 @@
     } else if (scrollY > tiltStart) {
       angle = ((scrollY - tiltStart) / tiltRange) * rotateMaxDeg;
     }
-    talkSection.style.transform = 'rotate(-' + angle + 'deg)';
+    // 注意：JS 会覆盖 CSS transform，所以这里把 translateY 一起加进去
+    talkSection.style.transform = 'translateY(' + talkTranslateYPx + 'px) rotate(-' + angle + 'deg)';
 
-    // 同步底部悬浮尾栏的淡出：当进入旋转区间时，缓慢收起并消失
+    // 同步底部悬浮尾栏的淡出：滑到最后一段（talkWrap 底部到达视口底部）时自动消失
     if (edgeFooterBar) {
-      if (scrollY > tiltStart - viewHeight * 0.1) {
+      var talkEnd = wrapTop + wrapHeight - viewHeight; // talkWrap 刚好顶到视口底部的时刻
+      if (scrollY >= talkEnd) {
         edgeFooterBar.classList.add('edge-footer-bar--hidden');
       } else {
         edgeFooterBar.classList.remove('edge-footer-bar--hidden');

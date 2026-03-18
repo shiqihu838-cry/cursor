@@ -954,7 +954,8 @@ main {
 
 /* Footer */
 .footer {
-  padding: 6rem 2rem 3rem;
+  /* 收紧顶 / 底部内边距，整体可滚动高度再略微缩短一点 */
+  padding: 3rem 2rem 1.5rem;
   text-align: center;
   /* 底部主尾栏描边也一并变得更淡一些 */
   border-top: 1px solid rgba(255,255,255,0.03);
@@ -1627,6 +1628,15 @@ body.page-home {
   width: 100%;
   background: #FF391E;
 }
+
+/* 红色背景层插画：与红色文字同一层，不跟着 talk-section 旋转 */
+/* Footer 红色区块右下角插画：与文字同一层，不旋转 */
+.footer-illus-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
 /* Talk Section - 绕左下角旋转，不 skew，字体图片无形变 */
 .talk-section {
   margin-top: 0;
@@ -1642,7 +1652,9 @@ body.page-home {
 .talk-section-inner {
   width: 100%;
   min-height: 100%;
-  padding: 48rem var(--spacing-base) 0;
+  /* 为了让滑到底时红色区域更多：略收窄白色内容的“上方占位”高度 */
+  /* 进一步把白色内容上移，修正“几乎没变化”的情况 */
+  padding: 40rem var(--spacing-base) 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1677,17 +1689,16 @@ body.page-home {
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
-.talk-section-brand {
-  font-family: var(--font-pixel);
-  font-size: clamp(4rem, 15vw, 12rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #000;
-  line-height: 0.9;
-  text-transform: uppercase;
-  margin-top: 3rem;
-  margin-bottom: 0;
-  width: 100%;
+.talk-section-brand-logo {
+  /* 用你做好的 PORTFOLIO SVG 直接贴上 */
+  display: block;
+  position: relative;
+  width: 98vw; /* 收回到不溢出，尽量对称 */
+  height: auto;
+  max-width: none;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 3rem 0 0;
 }
 
 /* Footer Studio - 黄色区块上移，滑到底时白多黄少（约 2/3 白 1/3 黄） */
@@ -1696,14 +1707,18 @@ body.page-home {
   z-index: 1;
   background: #FF391E;
   overflow: visible;
-  margin-top: 0;
-  padding-top: 1rem;
+  /* 再往下移一点，让红色区顶部不要被白色压住 */
+  margin-top: -2.5rem;
+  /* 从底部“吃掉”更多高度，让页面无法再滚得太深 */
+  margin-bottom: -320px;
+  padding-top: 0.5rem;
   width: 100%;
 }
 .footer-studio-body {
   position: relative;
   z-index: 2;
-  padding: 1.5rem var(--spacing-base) 1.5rem;
+  /* 再收紧一点顶部内边距，让页面更早停住 */
+  padding: 0.4rem var(--spacing-base) 0;
   width: 100%;
   box-sizing: border-box;
 }
@@ -1712,69 +1727,138 @@ body.page-home {
   align-items: flex-start;
   justify-content: space-between;
   gap: 2rem;
-  margin-bottom: 1.5rem;
+  /* 去掉底部外边距，避免红色区域拉得过长 */
+  margin-bottom: 0;
 }
-.footer-studio-columns {
+.footer-col-left {
+  max-width: 260px;
+  /* 稍微往回收 4px，避免太靠边 */
+  margin-left: -32px;
+}
+.footer-studio-columns-right {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2rem 3rem;
   flex: 1;
   min-width: 0;
+}
+
+/* 仅将中间这一列（扫一扫添加我为好友）整体向右移动 32px */
+.footer-studio-columns-right .footer-col:nth-child(2) {
+  transform: translateX(32px);
 }
 .footer-col {
   text-align: left;
 }
 .footer-col-label {
-  font-family: var(--font-pixel);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: #000;
+  font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #fff;
   margin-bottom: 1rem;
-  text-transform: uppercase;
+}
+
+/* 扫一扫标题里的斜杠：跟其它英文标题保持一致 */
+.footer-col-label-slash {
+  font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
+  font-size: 16px;
+}
+
+/* 第三列中文标题文字：苹方简，比 16 再小 4px => 12px */
+.footer-col-label-cn {
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 12px;
 }
 .footer-col-text {
   font-family: var(--font-pixel);
   font-size: 0.8125rem;
   line-height: 1.7;
-  color: #000;
+  color: #fff;
   margin-bottom: 0.35rem;
 }
 .footer-col-cta {
   font-family: var(--font-pixel);
   font-size: 1rem;
   font-weight: 600;
-  color: #000;
+  color: #fff;
   margin-top: 1.5rem;
+}
+
+/* 第二列 / FIND ME 信息：苹方简，稍微小一点，白色 */
+.footer-find-line {
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #fff;
+  margin: 0 0 2px;
+  white-space: nowrap;
+}
+
+/* 中间列二维码图片 */
+.footer-qr-image {
+  display: block;
+  width: 120px;
+  height: auto;
+  /* 略微向左 1px、向上 2px */
+  margin-top: 6px;
+  margin-left: -1px;
+}
+
+/* 第四列 / TIME LINE：时间范围，用 Angie Atore，和标题同字号 */
+.footer-timeline-line {
+  font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #fff;
+  margin: 0 0 2px;
+  white-space: nowrap;
+}
+
+/* 左列：SHIQIHU（Anuphan 白色） */
+.footer-end-name {
+  font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #fff;
+  margin: 0 0 0px;
+}
+
+/* 左列：THANK YOU FOR READING!（Angie Atore 白色） */
+.footer-end-thanks {
+  font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: #fff;
+  margin: 0;
+  white-space: nowrap;
 }
 /* 右侧插画占位（thelinestudio 右侧线稿区） */
 .footer-studio-illus {
-  flex-shrink: 0;
-  width: 200px;
-  min-height: 140px;
-}
-.footer-illus-placeholder {
-  width: 100%;
-  height: 100%;
-  min-height: 140px;
-  background: rgba(0,0,0,0.06);
-  border: 1px dashed rgba(0,0,0,0.2);
+  flex: 0 0 auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-pixel);
-  font-size: 0.75rem;
-  color: rgba(0,0,0,0.4);
-  letter-spacing: 0.05em;
+  /* 略向右推，使插画更靠近中间偏右的位置 */
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding-top: 0.75rem;
+  padding-left: 3rem;
+}
+.footer-illus-image {
+  display: block;
+  /* 再缩小一点插画高度，进一步压缩 footer 区域 */
+  width: min(300px, 26vw);
+  height: auto;
+  object-fit: contain;
 }
 /* 底部版权栏（与 thelinestudio 一致） */
 .footer-studio-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(0,0,0,0.2);
+  /* 完全去掉底部版权栏的高度 */
+  display: none;
+  padding-top: 0;
+  border-top: none;
   font-family: var(--font-pixel);
   font-size: 0.75rem;
   letter-spacing: 0.04em;
