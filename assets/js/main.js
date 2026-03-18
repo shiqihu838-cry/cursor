@@ -143,82 +143,7 @@
     applyBlurStyles();
   }
 
-  // 整屏滚动吸附：仅对第二张及之后的项目卡片生效；滑动到两屏中间时比较可见高度，自动滚到更大的一块；缓慢进、缓慢出
-  (function () {
-    var allCards = document.querySelectorAll('.page-home .project-card');
-    var snapSections = [];
-    for (var i = 1; i < allCards.length; i++) snapSections.push(allCards[i]);
-    if (!snapSections.length) return;
-
-    var snapTimer = null;
-    var isSnapping = false;
-    var lastSnapped = null;
-    var lastSnapTime = 0;
-    var SNAP_DELAY = 30;
-    var SNAP_DURATION_MS = 950;
-
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
-
-    function scheduleSnap() {
-      if (isSnapping) return;
-      if (snapTimer) clearTimeout(snapTimer);
-      snapTimer = setTimeout(doSnap, SNAP_DELAY);
-    }
-
-    function doSnap() {
-      snapTimer = null;
-      var viewportH = window.innerHeight;
-      var bestSection = null;
-      var bestVisible = 0;
-
-      for (var j = 0; j < snapSections.length; j++) {
-        var rect = snapSections[j].getBoundingClientRect();
-        var visibleTop = Math.max(rect.top, 0);
-        var visibleBottom = Math.min(rect.bottom, viewportH);
-        var visibleHeight = visibleBottom - visibleTop;
-        if (visibleHeight > bestVisible) {
-          bestVisible = visibleHeight;
-          bestSection = snapSections[j];
-        }
-      }
-
-      if (!bestSection || bestVisible < viewportH * 0.4) return;
-
-      var targetTop = window.pageYOffset + bestSection.getBoundingClientRect().top;
-      var startY = window.pageYOffset || document.documentElement.scrollTop || 0;
-      var distance = Math.abs(targetTop - startY);
-
-      // 距离太小：说明用户在做细微微调，不要强制吸附，避免左右来回抖动
-      if (distance < viewportH * 0.18) return;
-
-      // 同一个区块在短时间内已经吸附过一次，不要立刻再吸一次（减小来回吸附）
-      var now = performance.now();
-      if (lastSnapped === bestSection && (now - lastSnapTime) < 700) return;
-
-      isSnapping = true;
-      lastSnapped = bestSection;
-      lastSnapTime = now;
-      var startTime = performance.now();
-
-      function tick() {
-        var elapsed = performance.now() - startTime;
-        var t = Math.min(1, elapsed / SNAP_DURATION_MS);
-        var eased = easeOutCubic(t);
-        var y = startY + (targetTop - startY) * eased;
-        window.scrollTo(0, y);
-        if (t < 1) requestAnimationFrame(tick);
-        else isSnapping = false;
-      }
-      requestAnimationFrame(tick);
-    }
-
-    window.addEventListener('scroll', function () {
-      if (isSnapping) return;
-      scheduleSnap();
-    }, { passive: true });
-  })();
+  //（已停用）整屏滚动吸附：当前版本完全不再修改 scrollY，保证快速滑动时也不会被强制“纠正”位置
 
   // Scroll-triggered visibility
   var observerOpts = { threshold: 0.2, rootMargin: '0px 0px -50px 0px' };
@@ -461,6 +386,8 @@
     });
   }
 
+  //（已简化）项目区视差：为避免快速滚动时抖动，当前版本不再在 scroll 中动态偏移背景
+
   // Smooth scroll for anchor links (same page)
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     var href = a.getAttribute('href');
@@ -515,6 +442,8 @@
   }
   window.addEventListener('scroll', onScrollTalkTilt, { passive: true });
   updateTalkTilt();
+
+  //（已停用）底部“硬停止 + 弹性回弹”：当前版本使用系统原生滚动，保持完全丝滑
 
   // 自定义光标 + 32×32 网格：路径点亮、高速弹性形变
   if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {

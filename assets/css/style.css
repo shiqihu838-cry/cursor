@@ -622,7 +622,6 @@ main {
   padding: 7rem 2rem;
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(255,255,255,0.06);
   opacity: 0;
   transform: translateY(40px);
   transition: opacity 0.9s var(--ease), transform 0.9s var(--bezzy);
@@ -631,11 +630,44 @@ main {
   opacity: 1;
   transform: translateY(0);
 }
-.project-card:last-child { border-bottom: 1px solid rgba(255,255,255,0.06); }
+.project-card::before,
+.project-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 80px;
+  z-index: 1;
+  pointer-events: none;
+  /* 只加一层“透明度遮罩”，通过混合模式让它吃到底图颜色，减少“脏脏的黑灰感” */
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+/* 顶部渐变：从透明过渡到当前卡片内容，柔和衔接上一屏 */
+.project-card::before {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.65) 0%,
+    rgba(0,0,0,0.35) 40%,
+    rgba(0,0,0,0.0) 100%
+  );
+}
+/* 底部渐变：从当前内容淡出到黑色，柔和衔接下一屏 */
+.project-card::after {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,0.65) 0%,
+    rgba(0,0,0,0.35) 40%,
+    rgba(0,0,0,0.0) 100%
+  );
+}
 .project-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
+  will-change: transform;
 }
 .project-bg img,
 .project-bg .placeholder,
@@ -644,7 +676,14 @@ main {
   height: 100%;
   object-fit: cover;
   opacity: 0.75;
+  transform: translateY(0) scale(1.16); /* 稍微再放大一点，给上下移动留空间并减少纯色条 */
   transition: opacity 0.65s var(--ease), transform 0.8s var(--bezzy);
+}
+
+/* 某些项目希望完整展示（不被左右裁剪）的背景图 */
+.project-bg-no-scale {
+  object-fit: contain;
+  transform: translateY(0) scale(1); /* 默认不放大，由 JS 再做轻微位移 */
 }
 .project-bg .placeholder {
   background: linear-gradient(135deg, #111 0%, #222 100%);
@@ -1031,8 +1070,9 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
+  font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
   text-transform: none;
   z-index: 98;
   color: rgba(245,245,245,0.85);
@@ -1061,6 +1101,9 @@ main {
 .edge-footer-link {
   color: var(--color-secondary);
   text-decoration: none;
+}
+.edge-footer-link-cta {
+  font-weight: 500;
 }
 .edge-footer-link:hover {
   text-decoration: underline;
@@ -1697,7 +1740,8 @@ body.page-home {
   height: auto;
   max-width: none;
   left: 50%;
-  transform: translateX(-50%);
+  /* 稍微整体上移，避免贴近下方白边 */
+  transform: translate(-50%, -4px);
   margin: 3rem 0 0;
 }
 
@@ -1722,6 +1766,49 @@ body.page-home {
   width: 100%;
   box-sizing: border-box;
 }
+
+/* Footer 左下角大字 */
+.footer-left-brand {
+  position: absolute;
+  left: var(--spacing-base);
+  bottom: 112px;
+  transform: translateX(-20px);
+  color: #fff;
+  z-index: 3;
+}
+.footer-left-portfolio {
+  font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 50px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.footer-left-nameyear {
+  font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
+  font-size: 72px;
+  font-weight: 400;
+  line-height: 0.75;
+  white-space: nowrap;
+}
+
+/* Footer 右下角一行说明文字 */
+.footer-right-marquee {
+  position: absolute;
+  right: var(--spacing-base);
+  /* 与左下角大字块底对齐 */
+  bottom: 112px;
+  transform: translateX(8px);
+  font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  z-index: 3;
+  white-space: nowrap;
+  max-width: calc(100% - (var(--spacing-base) * 2));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .footer-studio-row {
   display: flex;
   align-items: flex-start;
@@ -1733,7 +1820,7 @@ body.page-home {
 .footer-col-left {
   max-width: 260px;
   /* 稍微往回收 4px，避免太靠边 */
-  margin-left: -32px;
+  margin-left: -16px;
 }
 .footer-studio-columns-right {
   display: grid;
@@ -1845,6 +1932,9 @@ body.page-home {
   align-items: flex-start;
   padding-top: 0.75rem;
   padding-left: 3rem;
+  /* 视觉上独立上移，不参与其它列的排版计算 */
+  position: relative;
+  transform: translateY(-72px);
 }
 .footer-illus-image {
   display: block;
