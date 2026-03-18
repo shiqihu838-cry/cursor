@@ -33,6 +33,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html {
   scroll-behavior: smooth;
+  overscroll-behavior: none;
 }
 body {
   position: relative;
@@ -40,6 +41,7 @@ body {
   color: var(--white);
   font-family: var(--font);
   overflow-x: hidden;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

@@ -143,7 +143,85 @@
     applyBlurStyles();
   }
 
-  //（已停用）整屏滚动吸附：当前版本完全不再修改 scrollY，保证快速滑动时也不会被强制“纠正”位置
+  // 整屏滚动吸附（会导致“选择回弹/锁定”那种感觉）
+  // 这里关闭它，保留你最后一页 footer 的回弹逻辑不动
+  (function () {
+    var ENABLE_SECTION_SNAP = false;
+    var allCards = document.querySelectorAll('.page-home .project-card');
+    var snapSections = [];
+    if (!ENABLE_SECTION_SNAP) return;
+    for (var i = 1; i < allCards.length; i++) snapSections.push(allCards[i]);
+    if (!snapSections.length) return;
+
+    var snapTimer = null;
+    var isSnapping = false;
+    var lastSnapped = null;
+    var lastSnapTime = 0;
+    var SNAP_DELAY = 30;
+    var SNAP_DURATION_MS = 950;
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function scheduleSnap() {
+      if (isSnapping) return;
+      if (snapTimer) clearTimeout(snapTimer);
+      snapTimer = setTimeout(doSnap, SNAP_DELAY);
+    }
+
+    function doSnap() {
+      snapTimer = null;
+      var viewportH = window.innerHeight;
+      var bestSection = null;
+      var bestVisible = 0;
+
+      for (var j = 0; j < snapSections.length; j++) {
+        var rect = snapSections[j].getBoundingClientRect();
+        var visibleTop = Math.max(rect.top, 0);
+        var visibleBottom = Math.min(rect.bottom, viewportH);
+        var visibleHeight = visibleBottom - visibleTop;
+        if (visibleHeight > bestVisible) {
+          bestVisible = visibleHeight;
+          bestSection = snapSections[j];
+        }
+      }
+
+      if (!bestSection || bestVisible < viewportH * 0.4) return;
+
+      var targetTop = window.pageYOffset + bestSection.getBoundingClientRect().top;
+      var startY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var distance = Math.abs(targetTop - startY);
+
+      // 距离太小：说明用户在做细微微调，不要强制吸附，避免左右来回抖动
+      if (distance < viewportH * 0.18) return;
+
+      // 同一个区块在短时间内已经吸附过一次，不要立刻再吸一次（减小来回吸附）
+      var now = performance.now();
+      if (lastSnapped === bestSection && (now - lastSnapTime) < 700) return;
+
+      isSnapping = true;
+      lastSnapped = bestSection;
+      lastSnapTime = now;
+      var startTime = performance.now();
+
+      function tick() {
+        var elapsed = performance.now() - startTime;
+        var t = Math.min(1, elapsed / SNAP_DURATION_MS);
+        var eased = easeOutCubic(t);
+        var y = startY + (targetTop - startY) * eased;
+        window.scrollTo(0, y);
+        if (t < 1) requestAnimationFrame(tick);
+        else isSnapping = false;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('scroll', function () {
+      if (isSnapping) return;
+      scheduleSnap();
+    }, { passive: true });
+  })();
 
   // Scroll-triggered visibility
   var observerOpts = { threshold: 0.2, rootMargin: '0px 0px -50px 0px' };
@@ -386,7 +464,51 @@
     });
   }
 
-  //（已简化）项目区视差：为避免快速滚动时抖动，当前版本不再在 scroll 中动态偏移背景
+  // Projects：模仿 grilledpixels，滚动时卡片背景轻微上下移动（小范围视差）
+  (function () {
+    var cards = document.querySelectorAll('.project-card');
+    if (!cards.length) return;
+
+    var ticking = false;
+
+    function updateProjectParallax() {
+      ticking = false;
+      var viewH = window.innerHeight || document.documentElement.clientHeight;
+
+      cards.forEach(function (card) {
+        // 直接移动内部媒体元素，保证有 scale 余量可以上下滑动
+        var media = card.querySelector('.project-bg video, .project-bg img, .project-bg .placeholder');
+        if (!media) return;
+
+        var rect = card.getBoundingClientRect();
+        var cardCenter = rect.top + rect.height / 2;
+        var viewportCenter = viewH / 2;
+        var progress = (cardCenter - viewportCenter) / viewH; // [-1, 1]
+        if (progress < -1) progress = -1;
+        if (progress > 1) progress = 1;
+
+        var maxOffset = 32; // 最大偏移（px），保持“轻微但可见的移动”
+        var offset = -progress * maxOffset;
+        // 对于带 project-bg-no-scale 的媒体，只做位移不做缩放，避免被左右裁剪
+        if (media.classList.contains('project-bg-no-scale')) {
+          media.style.transform = 'translateY(' + offset.toFixed(2) + 'px)';
+        } else {
+          media.style.transform = 'translateY(' + offset.toFixed(2) + 'px) scale(1.16)';
+        }
+      });
+    }
+
+    function onScrollParallax() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateProjectParallax);
+      }
+    }
+
+    // 只在滚动时更新，避免浏览器缩放/拖动窗口尺寸时触发大量重算造成卡顿
+    window.addEventListener('scroll', onScrollParallax, { passive: true });
+    updateProjectParallax();
+  })();
 
   // Smooth scroll for anchor links (same page)
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
@@ -443,7 +565,143 @@
   window.addEventListener('scroll', onScrollTalkTilt, { passive: true });
   updateTalkTilt();
 
-  //（已停用）底部“硬停止 + 弹性回弹”：当前版本使用系统原生滚动，保持完全丝滑
+  // 底部“硬停止 + 弹性回弹”：滚到距底部 40px 后继续下滚就回弹，避免露出 body 黑底
+  var footerStudio = document.querySelector('.footer-studio');
+  var clampRaf = 0;
+  var clampTargetY = null;
+  var isClamping = false;
+  var footerClampBottomGap = 8; // 回弹距离：离页面底部保留 38px
+  var clampIdleDelayMs = 160; // 用户停止滚动后再回弹（不打断滚动手感）
+  var clampIdleTimer = 0;
+  var lastUserScrollTs = 0;
+  var clampVel = 0;
+  var clampLastT = 0;
+
+  function getClampMaxScrollY() {
+    // 页面最大可滚动值（不带 gap）
+    var doc = document.documentElement;
+    var maxY = doc.scrollHeight - window.innerHeight;
+    return Math.max(0, maxY);
+  }
+
+  function getFooterBoundaryScrollY() {
+    // 你要的是：停在“距离页面底部还差 40px”的位置，只回弹 40px
+    return Math.max(0, getClampMaxScrollY() - footerClampBottomGap);
+  }
+
+  function getFooterClampTargetY() {
+    // 用固定边界值：只要超过就回到边界，稳定且不会“算不到”
+    var boundaryY = getFooterBoundaryScrollY();
+    if (boundaryY != null && window.scrollY > boundaryY) return boundaryY;
+
+    // 兜底：没有 footer 时，用全局 maxScrollY
+    var maxY = getClampMaxScrollY();
+    if (window.scrollY > maxY) return maxY;
+    return null;
+  }
+
+  function stepClamp(now) {
+    clampRaf = 0;
+    if (clampTargetY == null) {
+      isClamping = false;
+      return;
+    }
+    isClamping = true;
+    var cur = window.scrollY;
+    var diff = clampTargetY - cur;
+
+    // 弹簧参数：更丝滑的“弹性回弹”
+    // 更温柔：弹性小一点、阻尼大一点
+    var k = 0.032; // 弹性（越大越快）
+    var damping = 0.86; // 阻尼（越小越弹）
+
+    var t = typeof now === 'number' ? now : performance.now();
+    var dt = clampLastT ? Math.min(32, t - clampLastT) : 16;
+    clampLastT = t;
+    var dtN = dt / 16.67; // 归一化到 ~60fps
+
+    // v += k * x; v *= damping; y += v
+    clampVel += diff * k * dtN;
+    clampVel *= Math.pow(damping, dtN);
+    var next = cur + clampVel * 60 * dtN;
+
+    // 收敛条件：非常接近目标且速度很小
+    if (Math.abs(diff) < 0.75 && Math.abs(clampVel) < 0.02) {
+      window.scrollTo(0, clampTargetY);
+      clampTargetY = null;
+      isClamping = false;
+      clampVel = 0;
+      clampLastT = 0;
+      return;
+    }
+    window.scrollTo(0, next);
+    clampRaf = requestAnimationFrame(stepClamp);
+  }
+
+  function cancelClampMotion() {
+    if (clampRaf) cancelAnimationFrame(clampRaf);
+    clampRaf = 0;
+    clampTargetY = null;
+    isClamping = false;
+    clampVel = 0;
+    clampLastT = 0;
+  }
+
+  function scheduleClampAfterIdle() {
+    if (clampIdleTimer) clearTimeout(clampIdleTimer);
+    clampIdleTimer = setTimeout(function () {
+      // 若用户又滚动了，就不回弹
+      if (Date.now() - lastUserScrollTs < clampIdleDelayMs - 10) return;
+      var target = getFooterClampTargetY();
+      if (target == null) return;
+      clampTargetY = target;
+      if (!clampRaf) clampRaf = requestAnimationFrame(stepClamp);
+    }, clampIdleDelayMs);
+  }
+
+  function requestClampIfNeeded() {
+    var target = getFooterClampTargetY();
+    if (target == null) return;
+    // 不在滚动过程中打断：只在“停下”后回弹
+    scheduleClampAfterIdle();
+  }
+
+  window.addEventListener(
+    'scroll',
+    function () {
+      lastUserScrollTs = Date.now();
+      // 用户在操作时，先停止任何回弹动画，避免“跟手被抢”
+      cancelClampMotion();
+      requestClampIfNeeded();
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'wheel',
+    function () {
+      lastUserScrollTs = Date.now();
+      cancelClampMotion();
+      scheduleClampAfterIdle();
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'touchmove',
+    function () {
+      lastUserScrollTs = Date.now();
+      cancelClampMotion();
+      scheduleClampAfterIdle();
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'resize',
+    function () {
+      cancelClampMotion();
+      scheduleClampAfterIdle();
+    },
+    { passive: true }
+  );
 
   // 自定义光标 + 32×32 网格：路径点亮、高速弹性形变
   if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
