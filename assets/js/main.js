@@ -549,17 +549,87 @@
   if (contactForm && formFields && thanksMsg && btnSend) {
     contactForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      btnSend.textContent = '发送中…';
-      setTimeout(function () {
+      var accessKeyEl = document.getElementById('web3formsAccessKey');
+      var accessKey = accessKeyEl ? String(accessKeyEl.value).trim() : '';
+      var needsKey =
+        !accessKey ||
+        accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY' ||
+        accessKey.indexOf('YOUR_') === 0;
+
+      var nameInput = contactForm.querySelector('[name="name"]');
+      var emailInput = contactForm.querySelector('[name="email"]');
+      var messageInput = contactForm.querySelector('[name="message"]');
+      var name = nameInput ? nameInput.value.trim() : '';
+      var email = emailInput ? emailInput.value.trim() : '';
+      var message = messageInput ? messageInput.value.trim() : '';
+      var typeInput = document.querySelector('.page-contact .radio-group input[name="type"]:checked') ||
+        document.querySelector('.modal .radio-group input[name="type"]:checked');
+      var typeVal = typeInput ? typeInput.value : 'other';
+      var typeLabelMap = { suggestion: '建议', collaboration: '合作', other: '其他' };
+      var typeLabel = typeLabelMap[typeVal] || typeVal;
+
+      function showSuccessUi() {
         formFields.classList.add('hide');
         thanksMsg.classList.add('show');
         btnSend.textContent = '发送';
+        contactForm.reset();
         setTimeout(function () {
           closeModal();
           formFields.classList.remove('hide');
           thanksMsg.classList.remove('show');
         }, 2000);
-      }, 800);
+      }
+
+      function showContactError(msg) {
+        btnSend.textContent = '发送';
+        btnSend.disabled = false;
+        window.alert(msg);
+      }
+
+      if (needsKey) {
+        showContactError(
+          '请先在 contact.html 里把 Web3Forms 的 access_key 换成你的密钥。\n' +
+            '免费注册：https://web3forms.com → Get Access Key → 粘贴到页面 hidden 的 value。'
+        );
+        return;
+      }
+
+      btnSend.textContent = '发送中…';
+      btnSend.disabled = true;
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: '[作品集联系] ' + typeLabel + ' — ' + name,
+          name: name,
+          email: email,
+          replyto: email,
+          message: '类型：' + typeLabel + '\n\n' + message
+        })
+      })
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (data) {
+          btnSend.disabled = false;
+          if (data && data.success) {
+            showSuccessUi();
+          } else {
+            showContactError(
+              (data && data.message) || '发送失败，请稍后再试，或直接发邮件联系。'
+            );
+          }
+        })
+        .catch(function () {
+          btnSend.disabled = false;
+          btnSend.textContent = '发送';
+          showContactError('网络错误，请检查网络后重试。');
+        });
     });
   }
 
@@ -662,7 +732,6 @@
     var pd = document.getElementById('projectDetail');
     if (pd) {
       pd.classList.remove('active');
-      pd.classList.remove('project-detail--fullbleed');
       document.body.style.overflow = '';
     }
     if (projectDetailBody) {
@@ -717,7 +786,6 @@
     stopProjectDetailAutoScroll();
     var list = projectBreakdownImages[projectId];
     if (list && list.length) {
-      if (projectDetail) projectDetail.classList.add('project-detail--fullbleed');
       projectDetailBody.classList.add('project-detail-content--autoscroll');
       projectDetailBody.innerHTML =
         '<div class="project-detail-autoscroll">' +
@@ -728,7 +796,6 @@
       scheduleProjectDetailAutoScrollAfterImages();
       return;
     }
-    if (projectDetail) projectDetail.classList.remove('project-detail--fullbleed');
     projectDetailBody.classList.remove('project-detail-content--autoscroll');
     projectDetailBody.innerHTML = projectDetailDefaultHTML;
   }

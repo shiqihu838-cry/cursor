@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact — 胡诗琪的作品网站</title>
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.loli.net">
+  <link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+  <link href="https://fonts.loli.net/css2?family=VT323&family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
 </head>
 <body class="page-contact">
@@ -39,7 +39,9 @@
           <label><input type="radio" name="type" value="collaboration"> 合作</label>
           <label><input type="radio" name="type" value="other"> 其他</label>
         </div>
+        <!-- 第三方表单：打开 https://web3forms.com → Get Access Key → 把密钥填到下面 value 里，并在后台绑定你的收件邮箱 -->
         <form id="contactForm">
+          <input type="hidden" name="access_key" id="web3formsAccessKey" value="1534347d-f6e6-43a3-b6f3-84149a4af312">
           <div class="form-group">
             <label>Name *</label>
             <input type="text" name="name" required>

@@ -52,7 +52,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Loading（与 About / Contact 正文字体一致：Anuphan） */
+/* Loading：百分比数字用 Angie Atore / AngieAtore */
 .loading {
   position: fixed;
   inset: 0;
@@ -62,7 +62,7 @@ body {
   justify-content: center;
   z-index: 9999;
   transition: opacity 0.6s var(--ease), visibility 0.6s;
-  font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
 }
 .loading.hidden {
   opacity: 0;
@@ -70,7 +70,7 @@ body {
   pointer-events: none;
 }
 .loading-text {
-  font-family: inherit;
+  font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
   font-size: clamp(2.5rem, 8vw, 5rem);
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -548,6 +548,44 @@ main {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.3);
 }
+
+/* 关于我等板块标题内英文副标 */
+.about-resume-heading-en {
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: none;
+  opacity: 0.75;
+  font-size: 0.88em;
+}
+
+/* 侧栏：获奖经历（原左侧列表） */
+.about-sidebar-awards-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.about-sidebar-awards-list li {
+  position: relative;
+  margin: 0 0 0.55rem;
+  padding-left: 0.85rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.82);
+}
+.about-sidebar-awards-list li:last-child {
+  margin-bottom: 0;
+}
+.about-sidebar-awards-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.48em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
 .about-sidebar-compact {
   font-size: 0.8125rem;
   line-height: 1.55;
@@ -614,40 +652,6 @@ main {
   padding: 0.35rem 0.6rem;
   border: 1px solid var(--chrome-line);
   color: rgba(255,255,255,0.85);
-}
-.about-sidebar-meta {
-  font-size: 0.75rem;
-  color: rgba(255,255,255,0.45);
-}
-
-/* About 页底部一行大字横向滚动（参考 AWARDS 大字滚动） */
-.about-ticker {
-  margin-top: 6rem;
-  overflow: hidden;
-  border-top: 1px solid var(--chrome-line);
-  padding: 0.5rem 0;
-}
-.about-ticker-row {
-  overflow: hidden;
-  white-space: nowrap;
-}
-.about-ticker-track {
-  display: inline-flex;
-  animation: aboutTickerScroll 35s linear infinite;
-}
-.about-ticker-content {
-  display: inline-block;
-  padding-right: 3rem;
-  font-family: var(--font-pixel);
-  font-size: clamp(3rem, 12vw, 8rem);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: rgba(255,255,255,0.9);
-}
-@keyframes aboutTickerScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
 }
 @media (max-width: 900px) {
   .about-layout {
@@ -1357,23 +1361,6 @@ main {
 .project-detail.active {
   opacity: 1;
   visibility: visible;
-}
-/* 自动滚图 Quick Breakdown：去掉顶部大块黑边，内容从屏顶开始 */
-.project-detail.project-detail--fullbleed {
-  padding: 0;
-  align-items: stretch;
-  justify-content: flex-start;
-}
-.project-detail.project-detail--fullbleed .project-detail-content {
-  max-width: none;
-  width: 100%;
-  max-height: 100vh;
-}
-.project-detail.project-detail--fullbleed .project-detail-close {
-  top: 1rem;
-  right: 1.25rem;
-  z-index: 160;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.95);
 }
 .project-detail-close {
   position: absolute;
