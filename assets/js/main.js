@@ -662,6 +662,7 @@
     var pd = document.getElementById('projectDetail');
     if (pd) {
       pd.classList.remove('active');
+      pd.classList.remove('project-detail--fullbleed');
       document.body.style.overflow = '';
     }
     if (projectDetailBody) {
@@ -716,6 +717,7 @@
     stopProjectDetailAutoScroll();
     var list = projectBreakdownImages[projectId];
     if (list && list.length) {
+      if (projectDetail) projectDetail.classList.add('project-detail--fullbleed');
       projectDetailBody.classList.add('project-detail-content--autoscroll');
       projectDetailBody.innerHTML =
         '<div class="project-detail-autoscroll">' +
@@ -726,6 +728,7 @@
       scheduleProjectDetailAutoScrollAfterImages();
       return;
     }
+    if (projectDetail) projectDetail.classList.remove('project-detail--fullbleed');
     projectDetailBody.classList.remove('project-detail-content--autoscroll');
     projectDetailBody.innerHTML = projectDetailDefaultHTML;
   }
