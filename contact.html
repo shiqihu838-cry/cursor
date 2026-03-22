@@ -1,13 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact — 胡诗琪的作品网站</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
 </head>
-<body>
+<body class="page-contact">
   <div class="loading" id="loading">
     <span class="loading-text">0%</span>
   </div>
@@ -30,11 +33,11 @@
         <h3>Thanks! I'll be in touch within the day.</h3>
       </div>
       <div class="form-fields" id="formFields">
-        <h3>Leave your details</h3>
+        <h3>你想跟我聊聊...？</h3>
         <div class="radio-group">
-          <label><input type="radio" name="type" value="freelance" checked> Freelance</label>
-          <label><input type="radio" name="type" value="job"> Job/Contract</label>
-          <label><input type="radio" name="type" value="other"> Other</label>
+          <label><input type="radio" name="type" value="suggestion" checked> 建议</label>
+          <label><input type="radio" name="type" value="collaboration"> 合作</label>
+          <label><input type="radio" name="type" value="other"> 其他</label>
         </div>
         <form id="contactForm">
           <div class="form-group">
@@ -49,30 +52,28 @@
             <label>Message *</label>
             <textarea name="message" required></textarea>
           </div>
-          <button type="submit" class="btn-send" id="btnSend">Send</button>
+          <button type="submit" class="btn-send" id="btnSend">发送</button>
         </form>
       </div>
     </div>
   </main>
 
   <footer class="footer">
-    <h2 class="footer-cta">Hire me today</h2>
+    <h2 class="footer-cta">Looking forward to your call</h2>
     <div class="footer-links">
-      <a href="contact.html">Talk</a>
       <a href="index.html#work">Project</a>
       <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
     </div>
-    <p class="footer-copy">Copyright 2025 • All rights reserved</p>
-    <p class="footer-copy">Cases (6) • Archive (76)</p>
-    <a href="contact.html" class="say-hi">Say Hi</a>
+    <p class="footer-copy">Cases (6) • several illustration works</p>
   </footer>
 
   <div class="edge-footer-bar">
     <div class="edge-footer-bar__left">
-      Open to freelance, contract or full-time… <a href="contact.html" class="edge-footer-link">Schedule a call</a>
+      You can check the date and make contact… <a href="index.html#work" class="edge-footer-link edge-footer-link-cta">Click to view</a>
     </div>
     <div class="edge-footer-bar__right">
-      6 full cases · 76 archive fragments
+      6 complete projects · several illustration works
     </div>
   </div>
 </body>

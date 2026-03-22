@@ -234,6 +234,140 @@
     observer.observe(el);
   });
 
+  // Archive：根据 assets/images/archive/{n}.* 自动匹配图片扩展名（png/jpg/webp/svg 等）
+  (function () {
+    var archiveImgs = document.querySelectorAll('.archive-item-img[data-archive-index]');
+    if (!archiveImgs || !archiveImgs.length) return;
+
+    var exts = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
+    // 如果有特殊命名（比如 11-1.png），在这里做编号到文件名的映射
+    var archiveNameMap = {
+      '11': '11-1'
+    };
+    var archiveTallTrimPx = 40; // 长图框高度额外缩短 40px（更矮一些，仍保持 cover 不留白）
+
+    function hidePlaceholder(imgEl) {
+      var placeholder = imgEl && imgEl.parentElement ? imgEl.parentElement.querySelector('.placeholder') : null;
+      if (placeholder) placeholder.style.display = 'none';
+    }
+
+    function applyArchiveItemHeight(itemEl) {
+      if (!itemEl) return;
+      var w = itemEl.clientWidth || 0;
+      if (!w) return;
+      // short: 4/3 => h = 0.75w
+      // tall: 2/3  => h = 1.5w - trimPx
+      if (itemEl.classList.contains('archive-item--tall')) {
+        itemEl.style.height = Math.max(0, (w * 1.5) - archiveTallTrimPx) + 'px';
+      } else if (itemEl.classList.contains('archive-item--short')) {
+        itemEl.style.height = (w * 0.75) + 'px';
+      } else {
+        itemEl.style.height = '';
+      }
+    }
+
+    function relayoutArchiveGrid() {
+      var items = document.querySelectorAll('.archive-item.archive-item--short, .archive-item.archive-item--tall');
+      items.forEach(function (item) { applyArchiveItemHeight(item); });
+    }
+
+    function tryNext(imgEl, index, extIndex) {
+      if (!imgEl) return;
+      if (extIndex >= exts.length) {
+        // 没找到任何后缀：直接隐藏这一格，避免出现一堆占位数字
+        var item = imgEl.parentElement;
+        if (item) item.style.display = 'none';
+        return;
+      }
+      var ext = exts[extIndex];
+      var base = archiveNameMap[index] || index;
+      var src = 'assets/images/archive/' + base + '.' + ext;
+
+      var pre = new Image();
+      pre.onload = function () {
+        imgEl.src = src;
+        imgEl.style.display = 'block';
+        hidePlaceholder(imgEl);
+        // 两种框框：长图用高框，且允许 cover 去掉两侧白边；其它图用矮框且 contain 不裁剪
+        try {
+          var ratio = pre.naturalHeight / pre.naturalWidth;
+          var item = imgEl.parentElement;
+          if (item) {
+            item.classList.remove('archive-item--short', 'archive-item--tall');
+            if (ratio > 1.25) item.classList.add('archive-item--tall');
+            else item.classList.add('archive-item--short');
+            applyArchiveItemHeight(item);
+          }
+        } catch (e) {}
+      };
+      pre.onerror = function () {
+        tryNext(imgEl, index, extIndex + 1);
+      };
+      pre.src = src;
+    }
+
+    archiveImgs.forEach(function (imgEl) {
+      var idx = imgEl.getAttribute('data-archive-index');
+      if (!idx) return;
+      // 给一个初始隐藏状态，避免坏图闪烁
+      imgEl.style.display = 'none';
+      tryNext(imgEl, idx, 0);
+    });
+
+    // 窗口变化时重算每个格子高度（保持 7 列布局下的比例一致）
+    var resizeTimer = 0;
+    window.addEventListener('resize', function () {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(relayoutArchiveGrid, 80);
+    }, { passive: true });
+  })();
+
+  // Archive：在滚动时给缩略图一点“弹性延迟感”
+  (function () {
+    var items = Array.prototype.slice.call(document.querySelectorAll('.archive .archive-item'));
+    if (!items.length) return;
+
+    var offsets = items.map(function () { return 0; });
+    var ticking = false;
+
+    function updateArchiveParallax() {
+      ticking = false;
+      var viewH = window.innerHeight || document.documentElement.clientHeight;
+      var baseStrength = 42; // 最大位移像素（中心附近），提高可见度
+
+      items.forEach(function (item, i) {
+        if (!item.offsetParent) return; // 被隐藏的直接跳过
+        var rect = item.getBoundingClientRect();
+        var center = rect.top + rect.height / 2;
+        var progress = (center - viewH / 2) / viewH; // [-1, 1]
+        if (progress < -1) progress = -1;
+        if (progress > 1) progress = 1;
+
+        // 每列稍微不同步一点，形成“错层”的延迟感
+        var col = i % 7;
+        var strength = baseStrength * (0.5 + col * 0.06);
+        var target = -progress * strength;
+
+        // 轻微弹性：用 lerp 产生跟手但有延迟的感觉
+        var current = offsets[i];
+        var eased = current + (target - current) * 0.16;
+        offsets[i] = eased;
+        item.style.setProperty('--archive-shift', eased.toFixed(1) + 'px');
+      });
+    }
+
+    function onScrollArchive() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateArchiveParallax);
+      }
+    }
+
+    window.addEventListener('scroll', onScrollArchive, { passive: true });
+    window.addEventListener('resize', onScrollArchive, { passive: true });
+    updateArchiveParallax();
+  })();
+
   // Play Showreel 按钮：悬停时带一定距离的鼠标跟随
   var showreelBlock = document.querySelector('.page-home .showreel-block');
   var playShowreelBtn = document.querySelector('.page-home .play-showreel-btn');
@@ -412,22 +546,14 @@
     });
   }
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      closeModal();
-      var projectDetail = document.getElementById('projectDetail');
-      if (projectDetail) projectDetail.classList.remove('active');
-    }
-  });
-
   if (contactForm && formFields && thanksMsg && btnSend) {
     contactForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      btnSend.textContent = 'Sending…';
+      btnSend.textContent = '发送中…';
       setTimeout(function () {
         formFields.classList.add('hide');
         thanksMsg.classList.add('show');
-        btnSend.textContent = 'Send';
+        btnSend.textContent = '发送';
         setTimeout(function () {
           closeModal();
           formFields.classList.remove('hide');
@@ -437,29 +563,198 @@
     });
   }
 
-  // Project Quick Breakdown overlay
+  // Project Quick Breakdown overlay（多图纵向自动匀速滚动 + 无缝循环，无滚动条）
+  var projectDetailAutoScrollRaf = null;
+  var projectDetailAutoScrollLastT = 0;
+  /** 像素/秒，数值越大滚得越快 */
+  var PROJECT_DETAIL_AUTOSCROLL_PX_PER_SEC = 80;
   var projectDetail = document.getElementById('projectDetail');
+  var projectDetailBody = document.getElementById('projectDetailBody');
   var projectDetailClose = document.getElementById('projectDetailClose');
   var quickButtons = document.querySelectorAll('.quick-breakdown-btn');
+
+  function stopProjectDetailAutoScroll() {
+    if (projectDetailAutoScrollRaf !== null) {
+      cancelAnimationFrame(projectDetailAutoScrollRaf);
+      projectDetailAutoScrollRaf = null;
+    }
+  }
+
+  function getProjectDetailLoopHeight() {
+    if (!projectDetailBody) return 0;
+    var dup = projectDetailBody.querySelector('.project-detail-stack--dup');
+    return dup ? dup.offsetTop : 0;
+  }
+
+  function projectDetailAutoScrollFrame(time) {
+    if (!projectDetail || !projectDetail.classList.contains('active') || !projectDetailBody) {
+      stopProjectDetailAutoScroll();
+      return;
+    }
+    if (!projectDetailBody.classList.contains('project-detail-content--autoscroll')) {
+      stopProjectDetailAutoScroll();
+      return;
+    }
+    var loopH = getProjectDetailLoopHeight();
+    if (loopH < 8) {
+      projectDetailAutoScrollRaf = requestAnimationFrame(projectDetailAutoScrollFrame);
+      return;
+    }
+    if (!projectDetailAutoScrollLastT) projectDetailAutoScrollLastT = time;
+    var dt = (time - projectDetailAutoScrollLastT) / 1000;
+    if (dt > 0.25) dt = 0.25;
+    projectDetailAutoScrollLastT = time;
+    projectDetailBody.scrollTop += PROJECT_DETAIL_AUTOSCROLL_PX_PER_SEC * dt;
+    if (projectDetailBody.scrollTop >= loopH) {
+      projectDetailBody.scrollTop -= loopH;
+    }
+    projectDetailAutoScrollRaf = requestAnimationFrame(projectDetailAutoScrollFrame);
+  }
+
+  function startProjectDetailAutoScroll() {
+    stopProjectDetailAutoScroll();
+    if (!projectDetailBody || !projectDetailBody.querySelector('.project-detail-autoscroll')) return;
+    projectDetailAutoScrollLastT = 0;
+    projectDetailBody.scrollTop = 0;
+    projectDetailAutoScrollRaf = requestAnimationFrame(projectDetailAutoScrollFrame);
+  }
+
+  function scheduleProjectDetailAutoScrollAfterImages() {
+    if (!projectDetailBody) return;
+    var imgs = projectDetailBody.querySelectorAll('.project-detail-autoscroll img');
+    var pending = imgs.length;
+    if (pending === 0) {
+      startProjectDetailAutoScroll();
+      return;
+    }
+    function done() {
+      pending -= 1;
+      if (pending <= 0) {
+        requestAnimationFrame(function () {
+          startProjectDetailAutoScroll();
+        });
+      }
+    }
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].complete) {
+        done();
+      } else {
+        imgs[i].addEventListener('load', done, { once: true });
+        imgs[i].addEventListener('error', done, { once: true });
+      }
+    }
+  }
+
+  if (projectDetailBody) {
+    projectDetailBody.addEventListener(
+      'wheel',
+      function (e) {
+        if (projectDetailBody.classList.contains('project-detail-content--autoscroll')) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+  }
+
+  function closeProjectDetailOverlay() {
+    stopProjectDetailAutoScroll();
+    var pd = document.getElementById('projectDetail');
+    if (pd) {
+      pd.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    if (projectDetailBody) {
+      projectDetailBody.classList.remove('project-detail-content--autoscroll');
+      projectDetailBody.scrollTop = 0;
+    }
+  }
+
+  var projectBreakdownImages = {
+    finkee: [
+      'assets/images/项目一/作品集3.22-05.png',
+      'assets/images/项目一/作品集3.22-06.png',
+      'assets/images/项目一/作品集3.22-07.png',
+      'assets/images/项目一/作品集3.22-08.png',
+      'assets/images/项目一/作品集3.22-09.png',
+      'assets/images/项目一/作品集3.22-10.png'
+    ]
+  };
+
+  var projectDetailDefaultHTML =
+    '<div class="project-detail-placeholder">Project detail placeholder</div>' +
+    '<p class="project-detail-intro">Project content area — replace with your own images and copy.</p>';
+
+  function buildProjectDetailStackHtml(list, isDup) {
+    var cls = 'project-detail-stack' + (isDup ? ' project-detail-stack--dup' : '');
+    var html =
+      '<div class="' +
+      cls +
+      '"' +
+      (isDup ? ' aria-hidden="true"' : '') +
+      '>';
+    for (var i = 0; i < list.length; i++) {
+      var src = list[i];
+      var n = i + 1;
+      html +=
+        '<figure class="project-detail-figure">' +
+        '<img src="' +
+        src +
+        '" alt="Quick breakdown ' +
+        n +
+        '" loading="' +
+        (i < 2 ? 'eager' : 'lazy') +
+        '" decoding="async">' +
+        '</figure>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderProjectDetailBody(projectId) {
+    if (!projectDetailBody) return;
+    stopProjectDetailAutoScroll();
+    var list = projectBreakdownImages[projectId];
+    if (list && list.length) {
+      projectDetailBody.classList.add('project-detail-content--autoscroll');
+      projectDetailBody.innerHTML =
+        '<div class="project-detail-autoscroll">' +
+        buildProjectDetailStackHtml(list, false) +
+        buildProjectDetailStackHtml(list, true) +
+        '</div>';
+      projectDetailBody.scrollTop = 0;
+      scheduleProjectDetailAutoScrollAfterImages();
+      return;
+    }
+    projectDetailBody.classList.remove('project-detail-content--autoscroll');
+    projectDetailBody.innerHTML = projectDetailDefaultHTML;
+  }
 
   quickButtons.forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       if (!projectDetail) return;
+      var pid = btn.getAttribute('data-project') || '';
+      renderProjectDetailBody(pid);
       projectDetail.classList.add('active');
       document.body.style.overflow = 'hidden';
     });
   });
 
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeModal();
+      closeProjectDetailOverlay();
+    }
+  });
+
   if (projectDetailClose && projectDetail) {
     projectDetailClose.addEventListener('click', function () {
-      projectDetail.classList.remove('active');
-      document.body.style.overflow = '';
+      closeProjectDetailOverlay();
     });
     projectDetail.addEventListener('click', function (e) {
       if (e.target === projectDetail) {
-        projectDetail.classList.remove('active');
-        document.body.style.overflow = '';
+        closeProjectDetailOverlay();
       }
     });
   }
@@ -508,6 +803,53 @@
     // 只在滚动时更新，避免浏览器缩放/拖动窗口尺寸时触发大量重算造成卡顿
     window.addEventListener('scroll', onScrollParallax, { passive: true });
     updateProjectParallax();
+  })();
+
+  // Projects：让滚动文字“像素速度”一致，避免因字数不同导致感觉快慢不一
+  (function () {
+    var inners = document.querySelectorAll('.project-scroll-inner');
+    if (!inners || !inners.length) return;
+
+    var baseDurationSec = 72; // 稍微再慢一点（CSS 里原本是 60s）
+
+    function computeScrollDurations() {
+      // 以第一个滚动条作为基准：保证所有条都是相同的 px/s
+      var first = inners[0];
+      if (!first) return;
+
+      var w0 = first.getBoundingClientRect().width || first.offsetWidth;
+      if (!w0) return;
+
+      var distance0 = w0 * 0.5; // keyframes：0 -> -50%
+      var speedPxPerSec = distance0 / baseDurationSec; // px/s
+      if (!speedPxPerSec || !isFinite(speedPxPerSec)) return;
+
+      inners.forEach(function (inner) {
+        var w = inner.getBoundingClientRect().width || inner.offsetWidth;
+        if (!w) return;
+        var distance = w * 0.5;
+        var duration = distance / speedPxPerSec;
+        // 写回动画时长（单位秒）
+        inner.style.animationDuration = duration + 's';
+      });
+    }
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        computeScrollDurations();
+      }, 150);
+    }, { passive: true });
+
+    // 字体加载后再算一次，避免初次宽度不准
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        requestAnimationFrame(computeScrollDurations);
+      });
+    } else {
+      requestAnimationFrame(computeScrollDurations);
+    }
   })();
 
   // Smooth scroll for anchor links (same page)

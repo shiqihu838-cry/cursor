@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="assets/js/main.js" defer></script>
 </head>
 <body class="page-about">
@@ -30,70 +30,73 @@
   <main class="about-page">
     <div class="about-layout">
       <div class="about-main">
-        <div class="about-photo-placeholder" aria-hidden="true">
-          <span class="about-photo-placeholder-text">Photo</span>
+        <div class="about-photo-placeholder">
+          <img class="about-photo-img" src="assets/images/archive/我的照片.jpg" alt="胡诗琪" width="280" height="373" loading="lazy" decoding="async">
         </div>
         <div class="about-content">
           <span class="about-section-num">001</span>
           <div class="about-body">
-            <p>Grilled Pixels is the design practice of Adam Roberts. As a digital designer with a background in art & photography, I help brands express their unique voice through identity-driven products, digital experiences and design systems.</p>
-            <p>Not only that, but I also leverage the power of React & Nextjs, to develop enhanced experiences to the user, paying special attention to motion, sound and even 3D / Webgl.</p>
-            <p>I have 25 years experience in creating brands and digital products, stores and experiences with impeccable performance and undeniable value.</p>
-            <p>Projects can be done directly with clients or in a supporting role for design studios globally. To name a few I've helped so far; L+R, Rareview, Alan Klein, Engage DC, Baal Spots, Fortnight and many more.</p>
+            <header class="about-profile-head">
+              <h1 class="about-name">胡诗琪</h1>
+            </header>
+
+            <section class="about-resume-block">
+              <h2 class="about-resume-heading">基础信息</h2>
+              <div class="about-info-grid">
+                <span>中国美术学院</span>
+                <span>视觉传达设计</span>
+                <span class="about-text-muted">2023.09–至今</span>
+              </div>
+            </section>
+
+            <section class="about-resume-block">
+              <h2 class="about-resume-heading">工作经历</h2>
+              <ul class="about-resume-list about-resume-list--jobs">
+                <li class="about-job-item">
+                  <div class="about-job-line">碧橙数字技术股份有限公司 <span class="about-list-sep">|</span> 电商设计师 <span class="about-text-muted">2025.7.2–2025.9.1</span></div>
+                  <p class="about-job-desc">核心工作贯穿从概念构思到技术实现，通过精准的提示词，生成高质量的图像、视频，擅长采用「AI生成+人工精修」的混合工作流，对AI产出进行优化、编辑，解决AI生成一致性问题，提高效率的同时确保产出图片高质量。</p>
+                </li>
+                <li class="about-job-item">
+                  <div class="about-job-line">北京三快在线科技有限公司 <span class="about-list-sep">|</span> 设计实习生 <span class="about-text-muted">2026.1.13–2026.3.13</span></div>
+                  <p class="about-job-desc">负责网页端平台整体搭建与视觉设计，涵盖界面视觉规范、弹窗交互设计、图标体系绘制等工作；熟练运用AI工具辅助设计流程，高效输出标准化、质感视觉成果，保障界面视觉统一性与体验完整性，并且开始尝试使用AI coding辅助设计，构建规范、美观、易用的网页。</p>
+                </li>
+              </ul>
+            </section>
+
+            <section class="about-resume-block">
+              <h2 class="about-resume-heading">获奖经历</h2>
+              <ul class="about-awards-grid">
+                <li>2024.4 第十四届「挑战杯」校金奖</li>
+                <li>2024年下乡社会实践马利艺术团队奖学金</li>
+                <li>2024年获得校单项奖学金</li>
+                <li>「东方之美」国韵杯优秀奖</li>
+              </ul>
+            </section>
           </div>
         </div>
       </div>
       <aside class="about-sidebar">
         <div class="about-sidebar-block">
-          <h3 class="about-sidebar-heading">Currently</h3>
-          <p class="about-sidebar-text"><strong>Freelancing</strong></p>
-          <p class="about-sidebar-text">Recently Designer at Yuga Labs</p>
-          <p class="about-sidebar-text">Previously Head of Design @ Eiger</p>
-          <p class="about-sidebar-text">Co-founder @ 12 Studio</p>
-          <p class="about-sidebar-text">Co-founder @ Finkee</p>
-          <p class="about-sidebar-text">Co-founder @ Supervoice</p>
+          <h3 class="about-sidebar-heading">联系</h3>
+          <p class="about-sidebar-text">微信：hushiqi050726</p>
+          <p class="about-sidebar-text">电话：<a href="tel:13040946556" class="about-link">130 4094 6556</a></p>
+          <p class="about-sidebar-text"><a href="contact.html" class="about-link">更多联系方式</a></p>
         </div>
         <div class="about-sidebar-block">
-          <h3 class="about-sidebar-heading">Experience</h3>
-          <p class="about-sidebar-text">27 years</p>
-          <p class="about-sidebar-text">Since 1999</p>
+          <h3 class="about-sidebar-heading">教育</h3>
+          <p class="about-sidebar-text"><strong>中国美术学院</strong></p>
+          <p class="about-sidebar-text">视觉传达设计</p>
+          <p class="about-sidebar-text about-text-muted">2023.09 — 至今</p>
         </div>
         <div class="about-sidebar-block">
-          <h3 class="about-sidebar-heading">Selected Clients</h3>
-          <p class="about-sidebar-text">Accredible</p>
-          <p class="about-sidebar-text">Alan Klein</p>
-          <p class="about-sidebar-text">AOA</p>
-          <p class="about-sidebar-text">Avidian Wealth</p>
-          <p class="about-sidebar-text">Baal & Spots</p>
-          <p class="about-sidebar-text">British Online Archives</p>
-          <p class="about-sidebar-text">L+R</p>
-          <p class="about-sidebar-text">RareView</p>
-          <p class="about-sidebar-text">Fortnight</p>
+          <h3 class="about-sidebar-heading">软件使用</h3>
+          <ul class="about-resume-list about-resume-list--tools about-sidebar-tools-list">
+            <li><span class="about-tool-label">平面</span> Mastergo / Figma / Illustrator / Photoshop / InDesign / Procreate</li>
+            <li><span class="about-tool-label">三维</span> Blender / Spline</li>
+            <li><span class="about-tool-label">AIGC</span> Cursor / Catpaw / Stable diffussion / ChatGPT / Liblib星流</li>
+          </ul>
         </div>
         <div class="about-sidebar-block">
-          <h3 class="about-sidebar-heading">Contact</h3>
-          <p class="about-sidebar-text"><a href="mailto:info@grilledpixels.com" class="about-link">info@grilledpixels.com</a></p>
-          <p class="about-sidebar-text"><a href="contact.html" class="about-link">Schedule a call</a></p>
-        </div>
-        <div class="about-sidebar-block">
-          <h3 class="about-sidebar-heading">Social</h3>
-          <p class="about-sidebar-text">LinkedIn · Dribbble · Instagram</p>
-        </div>
-        <div class="about-sidebar-block">
-          <h3 class="about-sidebar-heading">Expertise</h3>
-          <div class="about-expertise-tags">
-            <span class="about-tag">Digital Direction</span>
-            <span class="about-tag">Art Direction</span>
-            <span class="about-tag">Branding</span>
-            <span class="about-tag">Brand Identity</span>
-            <span class="about-tag">Copywriting</span>
-            <span class="about-tag">Product Design</span>
-            <span class="about-tag">Design Systems</span>
-            <span class="about-tag">UX/UI</span>
-            <span class="about-tag">User Testing</span>
-            <span class="about-tag">User Flows</span>
-            <span class="about-tag">3D Modelling</span>
-          </div>
           <p class="about-sidebar-meta">6 full cases • 76 archive fragments</p>
         </div>
       </aside>
@@ -102,31 +105,29 @@
     <div class="about-ticker" aria-hidden="true">
       <div class="about-ticker-row">
         <div class="about-ticker-track">
-          <span class="about-ticker-content">Let's work together • Let's work together • Let's work together • Let's work together • Let's work together • Let's work together • </span>
-          <span class="about-ticker-content">Let's work together • Let's work together • Let's work together • Let's work together • Let's work together • Let's work together • </span>
+          <span class="about-ticker-content">胡诗琪 · 视觉传达 · 期待合作 • 胡诗琪 · 视觉传达 · 期待合作 • 胡诗琪 · 视觉传达 · 期待合作 • </span>
+          <span class="about-ticker-content">胡诗琪 · 视觉传达 · 期待合作 • 胡诗琪 · 视觉传达 · 期待合作 • 胡诗琪 · 视觉传达 · 期待合作 • </span>
         </div>
       </div>
     </div>
   </main>
 
   <footer class="footer">
-    <h2 class="footer-cta">Hire me today</h2>
+    <h2 class="footer-cta">Looking forward to your call</h2>
     <div class="footer-links">
-      <a href="contact.html">Talk</a>
       <a href="index.html#work">Project</a>
       <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
     </div>
-    <p class="footer-copy">Copyright 2025 • All rights reserved</p>
-    <p class="footer-copy">Cases (6) • Archive (76)</p>
-    <a href="contact.html" class="say-hi">Say Hi</a>
+    <p class="footer-copy">Cases (6) • several illustration works</p>
   </footer>
 
   <div class="edge-footer-bar">
     <div class="edge-footer-bar__left">
-      Open to freelance, contract or full-time… <a href="contact.html" class="edge-footer-link">Schedule a call</a>
+      You can check the date and make contact… <a href="index.html#work" class="edge-footer-link edge-footer-link-cta">Click to view</a>
     </div>
     <div class="edge-footer-bar__right">
-      6 full cases · 76 archive fragments
+      6 complete projects · several illustration works
     </div>
   </div>
 </body>

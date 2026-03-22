@@ -22,6 +22,11 @@
   /* 像素/8-bit 风格：图片里 "I BRING THE UNEXPECTED..." 即此字体 */
   --font-pixel: 'VT323', 'Share Tech Mono', 'Courier New', monospace;
   --font-angiestore: 'AngieAtore', var(--font-pixel);
+  /* 顶栏 / 底栏 / 页面分隔线统一描边（与 PROJECT 页 .edge-footer-bar 一致） */
+  --chrome-line: rgba(255, 255, 255, 0.2);
+  --chrome-line-on-light: rgba(0, 0, 0, 0.18);
+  /* 固定底栏高度约 72–88px + 回弹与手势区，footer 底部留白用此统一加大 */
+  --footer-edge-clearance: max(11rem, 120px);
 }
 
 .container {
@@ -34,6 +39,7 @@
 html {
   scroll-behavior: smooth;
   overscroll-behavior: none;
+  scroll-padding-bottom: var(--footer-edge-clearance);
 }
 body {
   position: relative;
@@ -46,7 +52,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Loading */
+/* Loading（与 About / Contact 正文字体一致：Anuphan） */
 .loading {
   position: fixed;
   inset: 0;
@@ -56,7 +62,7 @@ body {
   justify-content: center;
   z-index: 9999;
   transition: opacity 0.6s var(--ease), visibility 0.6s;
-  font-family: var(--font-pixel);
+  font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 .loading.hidden {
   opacity: 0;
@@ -64,11 +70,12 @@ body {
   pointer-events: none;
 }
 .loading-text {
-  font-family: var(--font-pixel);
+  font-family: inherit;
   font-size: clamp(2.5rem, 8vw, 5rem);
   font-weight: 400;
   letter-spacing: 0.02em;
   opacity: 0.95;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Header / Nav Bar - 无底色，随背景切换字体颜色 */
@@ -340,8 +347,20 @@ main {
 
 /* About Page - 参考 grilledpixels.com/about 排版 */
 .page-about .about-page {
-  padding: calc(var(--nav-height, 60px) + 3rem) var(--spacing-base) 6rem;
+  padding: calc(var(--nav-height, 60px) + 3rem) var(--spacing-base) 4rem;
   min-height: 100vh;
+}
+
+/* About 页：所有文字都改成 Anuphan（字号保持现有定义不动） */
+.page-about .about-page,
+.page-about .about-page * {
+  font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Contact 页：主内容区字体与 About 一致 */
+.page-contact .contact-page,
+.page-contact .contact-page * {
+  font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 .about-layout {
   display: grid;
@@ -360,17 +379,18 @@ main {
 .about-photo-placeholder {
   aspect-ratio: 3/4;
   max-height: 420px;
-  background: rgba(255,255,255,0.06);
-  border: 1px dashed rgba(255,255,255,0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  max-width: 280px;
+  overflow: hidden;
+  border: 1px solid var(--chrome-line);
+  background: rgba(255,255,255,0.04);
 }
-.about-photo-placeholder-text {
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.35);
+.about-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 .about-content {
   min-width: 0;
@@ -385,7 +405,7 @@ main {
   letter-spacing: -0.02em;
 }
 .about-body {
-  font-size: 1rem;
+  font-size: 0.875rem;
   line-height: 1.75;
   color: rgba(255,255,255,0.9);
 }
@@ -395,6 +415,162 @@ main {
 .about-body p:last-child {
   margin-bottom: 0;
 }
+
+.about-profile-head {
+  margin-bottom: 1.75rem;
+}
+.about-name {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.98);
+}
+.about-resume-block {
+  margin-bottom: 1.75rem;
+}
+.about-resume-block:last-child {
+  margin-bottom: 0;
+}
+.about-resume-heading {
+  margin: 0 0 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.92);
+}
+.about-resume-block:first-of-type .about-resume-heading {
+  margin-top: 0;
+}
+.about-text-muted {
+  color: rgba(255, 255, 255, 0.45);
+}
+.about-inline-link {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.about-inline-link:hover {
+  color: var(--red, #ff391e);
+  border-bottom-color: rgba(255, 56, 30, 0.5);
+}
+.about-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem 1.25rem;
+  font-size: inherit;
+  line-height: 1.55;
+}
+@media (max-width: 640px) {
+  .about-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.about-resume-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.about-resume-list li {
+  position: relative;
+  margin: 0 0 0.6rem;
+  padding-left: 0.85rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+}
+.about-resume-list li:last-child {
+  margin-bottom: 0;
+}
+.about-resume-list--jobs .about-job-item {
+  margin-bottom: 1.35rem;
+}
+.about-resume-list--jobs .about-job-item:last-child {
+  margin-bottom: 0;
+}
+.about-job-line {
+  line-height: 1.6;
+}
+.about-job-desc {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  max-width: 52ch;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.52);
+}
+.about-resume-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+.about-list-sep {
+  margin: 0 0.2em;
+  color: rgba(255, 255, 255, 0.25);
+  font-weight: 300;
+}
+.about-resume-list--tools .about-tool-label {
+  display: inline-block;
+  min-width: 2.5em;
+  margin-right: 0.35em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+}
+.about-awards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.about-awards-grid li {
+  position: relative;
+  margin: 0;
+  padding-left: 0.85rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.85);
+}
+.about-awards-grid li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+.about-sidebar-compact {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72);
+}
+.about-sidebar-tools-list {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+.about-sidebar-tools-list li {
+  margin-bottom: 0.7rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+.about-sidebar-tools-list li:last-child {
+  margin-bottom: 0;
+}
+.about-sidebar-tools-list .about-tool-label {
+  min-width: 2.35em;
+}
+.about-sidebar .about-text-muted {
+  color: rgba(255, 255, 255, 0.45);
+}
+
 .about-sidebar {
   display: flex;
   flex-direction: column;
@@ -436,7 +612,7 @@ main {
 .about-tag {
   font-size: 0.75rem;
   padding: 0.35rem 0.6rem;
-  border: 1px solid rgba(255,255,255,0.25);
+  border: 1px solid var(--chrome-line);
   color: rgba(255,255,255,0.85);
 }
 .about-sidebar-meta {
@@ -448,7 +624,7 @@ main {
 .about-ticker {
   margin-top: 6rem;
   overflow: hidden;
-  border-top: 1px solid rgba(255,255,255,0.08);
+  border-top: 1px solid var(--chrome-line);
   padding: 0.5rem 0;
 }
 .about-ticker-row {
@@ -746,7 +922,7 @@ main {
   font-size: 0.625rem;
   font-weight: 400;
   padding: 0.375rem 0.75rem;
-  border: 1px solid rgba(255,255,255,0.25);
+  border: 1px solid var(--chrome-line);
   border-radius: 1px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -770,7 +946,7 @@ main {
   align-items: center;
   gap: 1.25rem;
   padding: 0;
-  border: 1px solid rgba(255,255,255,0.22);
+  border: 1px solid var(--chrome-line);
   background: rgba(0,0,0,0.18);
   color: rgba(245,245,245,0.9);
   cursor: pointer;
@@ -823,7 +999,8 @@ main {
 .page-home .archive {
   background: #fff;
   color: #000;
-  padding: 6rem 2rem 8rem;
+  /* 收紧左右 padding，让图片更靠近页面边缘一些 */
+  padding: 6rem 1.25rem 8rem;
 }
 .page-home .archive-title {
   color: #000;
@@ -839,24 +1016,60 @@ main {
 }
 .archive-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1rem;
-  max-width: 1200px;
+  /* 一行固定 7 个格子，下面自动换行 */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* 行距（垂直）≈ 140px，列距（水平）保持原来的 1.1rem */
+  row-gap: 140px;
+  column-gap: 1.1rem;
+  /* 放宽整体宽度，让左右留白更少一点 */
+  max-width: 1400px;
   margin: 0 auto;
 }
 .archive-item {
-  aspect-ratio: 4/3;
-  overflow: hidden;
-  border-radius: 2px;
   position: relative;
   cursor: pointer;
+  /* 保证每一个格子的内容都从上边缘对齐 */
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  overflow: hidden;
+  will-change: transform;
 }
 .archive-item img,
 .archive-item .placeholder {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-position: top;
+  transform: translateY(var(--archive-shift, 0px));
   transition: transform 0.7s var(--bezzy), filter 0.5s var(--ease);
+}
+
+/* 两种不同高度的框框（由 JS 按图片长宽自动加 class） */
+.archive-item.archive-item--short {
+  aspect-ratio: 4 / 3;
+}
+.archive-item.archive-item--tall {
+  aspect-ratio: 2 / 3; /* 更高的框，给“长图”用 */
+}
+
+/* 默认：铺满宽度，避免两侧留白 */
+.archive-item.archive-item--short img,
+.archive-item.archive-item--tall img {
+  object-fit: cover;
+  /* 在框内居中裁切，避免只裁掉底部一段的感觉 */
+  object-position: center;
+}
+
+/* 如果某张图明确不想裁剪，可手动给 img 加这个 class 强制 contain */
+.archive-item img.archive-item--contain {
+  object-fit: contain !important;
+  background: transparent;
+}
+
+/* 让 img 初始不占位，JS 成功找到对应文件后再显示 */
+.archive-item-img {
+  display: none;
 }
 .archive-item .placeholder {
   background: #e5e5e5;
@@ -872,7 +1085,7 @@ main {
 }
 .archive-item:hover img,
 .archive-item:hover .placeholder {
-  transform: scale(1.06);
+  transform: translateY(var(--archive-shift, 0px)) scale(1.06);
   filter: brightness(1.15);
 }
 
@@ -898,7 +1111,7 @@ main {
   padding: 3rem;
   max-width: 480px;
   width: 90%;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--chrome-line);
   transform: scale(0.96);
   transition: transform 0.5s var(--bezzy);
 }
@@ -993,26 +1206,24 @@ main {
 .thanks-msg.show { display: block; }
 .form-fields.hide { display: none; }
 
-/* Footer */
+/* Footer：底部留白对齐固定尾栏 + iOS 回弹，避免最后一行被挡住 */
 .footer {
-  /* 收紧顶 / 底部内边距，整体可滚动高度再略微缩短一点 */
-  padding: 3rem 2rem 1.5rem;
+  padding: 1.5rem 2rem calc(var(--footer-edge-clearance) + env(safe-area-inset-bottom, 0px));
   text-align: center;
-  /* 底部主尾栏描边也一并变得更淡一些 */
-  border-top: 1px solid rgba(255,255,255,0.03);
+  border-top: none;
 }
 .footer-cta {
   font-size: clamp(1.75rem, 4.5vw, 2.75rem);
   font-weight: 200;
   letter-spacing: -0.02em;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.25rem;
   opacity: 0.95;
 }
 .footer-links {
   display: flex;
   justify-content: center;
   gap: 2rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
 }
 .footer-links a {
   color: var(--white);
@@ -1021,15 +1232,15 @@ main {
   font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.65;
+  opacity: 0.88;
   transition: opacity 0.4s var(--ease);
 }
 .footer-links a:hover { opacity: 1; }
 .footer-copy {
   font-size: 0.6875rem;
   letter-spacing: 0.05em;
-  opacity: 0.45;
-  margin-bottom: 1rem;
+  opacity: 0.62;
+  margin-bottom: 0;
 }
 .say-hi {
   display: inline-block;
@@ -1078,8 +1289,7 @@ main {
   text-transform: none;
   z-index: 98;
   color: rgba(245,245,245,0.85);
-  /* 使用 20% 透明度的白色描边，更柔和一点 */
-  border-top: 1px solid rgba(255,255,255,0.2);
+  border-top: 1px solid var(--chrome-line);
   background: linear-gradient(
     to top,
     rgba(0,0,0,0.72),
@@ -1114,7 +1324,7 @@ main {
 /* 白底区（archive / talk / footer studio）上时，尾栏配色变浅灰 */
 .edge-footer-bar.edge-footer-bar--over-light {
   color: rgba(8,8,8,0.9);
-  border-top-color: rgba(0,0,0,0.18);
+  border-top-color: var(--chrome-line-on-light);
   background: linear-gradient(
     to top,
     rgba(255,255,255,0.82),
@@ -1165,10 +1375,52 @@ main {
 }
 .project-detail-close:hover { opacity: 1; }
 .project-detail-content {
-  max-width: 900px;
+  max-width: 960px;
+  width: 100%;
+  min-height: 0;
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* 自动轮播模式：隐藏条、禁止手势拖动滚动（仅程序改 scrollTop） */
+.project-detail-content--autoscroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+.project-detail-content--autoscroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+/* 两段相同内容首尾相接，用于无缝循环 */
+.project-detail-autoscroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   width: 100%;
 }
-.project-detail-content .placeholder {
+.project-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  padding-bottom: 0;
+  flex-shrink: 0;
+}
+.project-detail-figure {
+  margin: 0;
+  width: 100%;
+  flex-shrink: 0;
+}
+.project-detail-content img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+.project-detail-placeholder {
   width: 100%;
   aspect-ratio: 16/9;
   background: #1a1a1a;
@@ -1180,11 +1432,16 @@ main {
   font-size: 0.8rem;
   opacity: 0.7;
 }
+.project-detail-intro {
+  font-size: 0.875rem;
+  opacity: 0.75;
+  line-height: 1.6;
+}
 
 /* Contact Page */
 .contact-page {
   min-height: 100vh;
-  padding: 10rem 2rem 6rem;
+  padding: 10rem 2rem 4rem;
   display: flex;
   align-items: center;
   justify-content: center;
