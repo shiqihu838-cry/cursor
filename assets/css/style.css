@@ -6,6 +6,36 @@
   font-display: swap;
 }
 
+/* 自托管 VT323 / Anuphan（woff2），避免外链 CDN 在部分网络或浏览器下失败 → Angie 回退成像素体、Anuphan 变系统字体 → 与 Chrome 观感不一致 */
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/hosted/vt323-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Anuphan';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/hosted/anuphan-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Anuphan';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/hosted/anuphan-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Anuphan';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/hosted/anuphan-latin-600-normal.woff2') format('woff2');
+}
+
 /* grilledpixels - 全局样式 */
 
 :root {
@@ -37,6 +67,10 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html {
+  /* 锁定 rem 基准，避免系统/浏览器默认字号不同导致整页比例漂移 */
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   scroll-behavior: smooth;
   overscroll-behavior: none;
   scroll-padding-bottom: var(--footer-edge-clearance);
@@ -1386,8 +1420,9 @@ main {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
-/* 自动轮播模式：隐藏条、禁止手势拖动滚动（仅程序改 scrollTop） */
+/* 自动轮播：用 JS 改内部 translate，不用 scrollTop（Safari / 部分 WebKit 下 programmatic scroll 易失效） */
 .project-detail-content--autoscroll {
+  overflow: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
   touch-action: none;
@@ -1404,6 +1439,8 @@ main {
   flex-direction: column;
   gap: 0;
   width: 100%;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 .project-detail-stack {
   display: flex;
@@ -1477,8 +1514,9 @@ body.page-home {
   font-family: var(--font-pixel);
 }
 
-/* Hero Grid */
+/* Hero Grid — 中间内容区加宽，减少大屏（如 1710px）两侧过黑、中间挤窄 */
 .hero-grid {
+  --hero-showreel-mask: min(220px, 32vw);
   position: relative;
   display: grid;
   /* 四列：SHIQIHU / DESIGN& / WHAT / MY HONOR 四个独立区块，下方左为标题、右为技能条 */
@@ -1490,10 +1528,15 @@ body.page-home {
     "center   center    center  center"
     "headline headline  headline skills";
   gap: 2rem;
-  padding: 6rem 2rem 4rem;
+  padding: 6rem clamp(1.25rem, 3vw, 2.75rem) 4rem;
   min-height: 100vh;
-  max-width: 1400px;
+  max-width: min(1680px, 96vw);
   margin: 0 auto;
+}
+@media (min-width: 1440px) {
+  .hero-grid {
+    --hero-showreel-mask: min(260px, 28vw);
+  }
 }
 .hero-left {
   grid-area: left;
@@ -1603,7 +1646,7 @@ body.page-home {
 .hero-section-body {
   font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 500; /* Medium */
-  font-size: 13px;
+  font-size: clamp(13px, 0.35vw + 12px, 15px);
   line-height: 1.5;
   margin-bottom: 1.5rem;
   color: #D9D9D9;
@@ -1626,7 +1669,7 @@ body.page-home {
   /* 与 WHAT CAN I DO 正文同款：Anuphan Medium 15px #D9D9D9 */
   font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 500;
-  font-size: 13px;
+  font-size: clamp(13px, 0.35vw + 12px, 15px);
   line-height: 1.5;
   color: #D9D9D9;
 }
@@ -1638,9 +1681,14 @@ body.page-home {
 }
 .hero-center {
   grid-area: center;
-  align-self: start;
+  align-self: stretch;
   position: relative;
   margin-top: -1rem;
+  /* 给 PLAY 按钮的 % 定位提供稳定参照，避免 Safari / 不同行高计算下高度塌陷 */
+  min-height: clamp(320px, 46vh, 560px);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
 }
 .hero-video-underlay {
   position: relative;
@@ -1668,9 +1716,9 @@ body.page-home {
 .showreel-block {
   position: relative;
   z-index: 1;
-}
-.showreel-block {
-  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: clamp(320px, 46vh, 560px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1680,12 +1728,12 @@ body.page-home {
   inset: 0;
   overflow: hidden;
   /* 用 logo 形状做蒙版：视频只在 logo 区域内可见，其余被裁剪 */
-  mask-image: url('../images/容器.svg');
-  mask-size: min(220px, 32vw);
+  mask-image: url('../images/showreel-mask.svg');
+  mask-size: var(--hero-showreel-mask, min(220px, 32vw));
   mask-position: center center;
   mask-repeat: no-repeat;
-  -webkit-mask-image: url('../images/容器.svg');
-  -webkit-mask-size: min(220px, 32vw);
+  -webkit-mask-image: url('../images/showreel-mask.svg');
+  -webkit-mask-size: var(--hero-showreel-mask, min(220px, 32vw));
   -webkit-mask-position: center center;
   -webkit-mask-repeat: no-repeat;
 }
@@ -1737,9 +1785,9 @@ body.page-home {
 .showreel-mask-surface {
   position: relative;
   /* 略微缩小中间 LOGO，让右侧标题区域更宽一些，避免 AI TECHNOLOGY& 换行 */
-  width: min(220px, 32vw);
-  height: min(220px, 32vw);
-  background-image: url('../images/容器.svg');
+  width: var(--hero-showreel-mask, min(220px, 32vw));
+  height: var(--hero-showreel-mask, min(220px, 32vw));
+  background-image: url('../images/showreel-mask.svg');
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -1750,13 +1798,13 @@ body.page-home {
   opacity: 0.25;
   mix-blend-mode: overlay;
 }
-/* 默认：按钮中心与中央 logo（蒙版）最右侧对齐；极窄视口时再整体居中。--follow-x/y 用于鼠标跟随 */
+/* 与 --hero-showreel-mask 同宽对齐，避免 Mac / 不同视口下 260px 与 220px 混用导致错位 */
 .play-showreel-btn {
   position: absolute;
-  left: calc(50% + (min(260px, 38vw) / 2));
-  /* 按钮整体再向下移动约 80px（比初始位置多 20px） */
-  top: calc(74% + 80px);
-  transform: translate(-50%, -50%) translate(var(--follow-x, 0), var(--follow-y, 0));
+  left: calc(50% + (var(--hero-showreel-mask, min(220px, 32vw)) / 2) + 0.75rem);
+  bottom: clamp(12%, 18vh, 28%);
+  top: auto;
+  transform: translate(-50%, 0) translate(var(--follow-x, 0), var(--follow-y, 0));
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -1789,7 +1837,8 @@ body.page-home {
 @media (max-width: 1024px) {
   .play-showreel-btn {
     left: 50%;
-    transform: translate(-50%, -5%) translate(var(--follow-x, 0), var(--follow-y, 0));
+    bottom: 10%;
+    transform: translate(-50%, 0) translate(var(--follow-x, 0), var(--follow-y, 0));
   }
 }
 .play-icon {
@@ -1809,8 +1858,8 @@ body.page-home {
 }
 .hero-main-headline {
   font-family: var(--font-pixel);
-  /* 字号保持当前大小，主要通过行距调节紧凑度 */
-  font-size: clamp(3.8rem, 8.2vw, 7.2rem);
+  /* 略抬高中等宽度下的下限，避免 1710 类视口相对显小 */
+  font-size: clamp(4.25rem, 6.5vw + 1.25rem, 7.2rem);
   font-weight: 400;
   /* 进一步收紧整体行距，让四行之间更贴近 */
   line-height: 0.8;
@@ -1873,6 +1922,9 @@ body.page-home {
   pointer-events: none;
   /* 放到文字下方，避免遮挡文字 */
   z-index: -1;
+  /* Edge / 高分屏下减少亚像素锯齿感 */
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 /* 上方那一块实色矩形：略向右、略向上 */
@@ -1893,7 +1945,7 @@ body.page-home {
 .hero-headline-portfolio {
   font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 400;
-  font-size: 56px;
+  font-size: clamp(48px, 2.8vw + 28px, 64px);
   letter-spacing: 0.02em;
   color: #D9D9D9;
 }
@@ -1902,7 +1954,7 @@ body.page-home {
 .hero-headline-name {
   font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
   font-weight: 400;
-  font-size: 88px;
+  font-size: clamp(72px, 4.2vw + 36px, 100px);
   letter-spacing: 0.02em;
   color: #D9D9D9;
 }
@@ -1911,7 +1963,7 @@ body.page-home {
 .hero-headline-ai {
   font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 400;
-  font-size: 56px;
+  font-size: clamp(48px, 2.8vw + 28px, 64px);
   letter-spacing: 0.02em;
   color: #D9D9D9;
 }
@@ -1920,7 +1972,7 @@ body.page-home {
 .hero-headline-visual {
   font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
   font-weight: 400;
-  font-size: 88px;
+  font-size: clamp(72px, 4.2vw + 36px, 100px);
   letter-spacing: 0.02em;
   color: #D9D9D9;
 }
@@ -1971,7 +2023,8 @@ body.page-home {
 }
 .talk-hero__title {
   font-family: var(--font-pixel);
-  font-size: 8vw;
+  /* 纯 vw 在窄屏/不同浏览器对滚动条计入方式不同时会整体偏小；用 clamp 保底字号 */
+  font-size: clamp(4.25rem, 7.5vw + 1.5rem, 9rem);
   font-weight: 900;
   line-height: 1.1;
   margin: 0 0 2.5rem;
@@ -1980,7 +2033,7 @@ body.page-home {
   gap: 20px;
 }
 .talk-hero__arrow {
-  font-size: 6vw;
+  font-size: clamp(3rem, 5.5vw + 0.75rem, 6.5rem);
   font-weight: 300;
 }
 .talk-footer-graphic {
@@ -1999,7 +2052,8 @@ body.page-home {
   /* 用你做好的 PORTFOLIO SVG 直接贴上 */
   display: block;
   position: relative;
-  width: 98vw; /* 收回到不溢出，尽量对称 */
+  /* 上限用 px 对齐设计稿；宽度仍随视口，但不再用接近 100vw 的极大系数，减少浏览器间差异 */
+  width: min(1680px, 96vw);
   height: auto;
   max-width: none;
   left: 50%;
@@ -2201,8 +2255,8 @@ body.page-home {
 }
 .footer-illus-image {
   display: block;
-  /* 再缩小一点插画高度，进一步压缩 footer 区域 */
-  width: min(300px, 26vw);
+  /* 再缩小一点插画高度，进一步压缩 footer 区域；加下限避免窄 vw 时插画与周围字比例失调 */
+  width: clamp(220px, 26vw, 300px);
   height: auto;
   object-fit: contain;
 }
