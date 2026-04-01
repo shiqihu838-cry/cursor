@@ -23,7 +23,7 @@
     <nav class="nav-links-inline">
       <a href="index.html" class="nav-link">Project</a>
       <a href="about.html" class="nav-link">About</a>
-      <a href="contact.html" class="nav-link is-active">Contact</a>
+      <a href="contact.html" class="nav-link is-active" aria-describedby="navContactHint">Contact<span class="nav-contact-hint" id="navContactHint" role="tooltip" aria-hidden="true">可以跟我发邮件噢~</span></a>
     </nav>
   </header>
 
@@ -52,7 +52,7 @@
           </div>
           <div class="form-group">
             <label>Message *</label>
-            <textarea name="message" required></textarea>
+            <textarea name="message" required placeholder="我可以收到你的邮件噢~任何想法、建议或合作意向都可以写在这里，每一条信息我都会认真查看的^^"></textarea>
           </div>
           <button type="submit" class="btn-send" id="btnSend">发送</button>
         </form>

@@ -46,6 +46,8 @@
   --color-placeholder: #f0f0f0;
   --color-placeholder-text: #999999;
   --spacing-base: 40px;
+  /* 顶栏 / hero（含 video 蒙版区）/ 底栏 左右对齐，避免 hero 用 clamp 后与 header 可视宽度不一致 */
+  --layout-gutter-x: 2.5rem;
   --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --bezzy: cubic-bezier(0.16, 1, 0.3, 1);
   --font: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
@@ -57,12 +59,16 @@
   --chrome-line-on-light: rgba(0, 0, 0, 0.18);
   /* 固定底栏高度约 72–88px + 回弹与手势区，footer 底部留白用此统一加大 */
   --footer-edge-clearance: max(11rem, 120px);
+  /* 与 .edge-footer-bar 可视高度约等（1.6rem×2 + 一行文案），用于首页 hero 底呼吸区 */
+  --edge-footer-bar-block: max(4.6rem, calc(3.2rem + 1.15rem + env(safe-area-inset-bottom, 0px)));
 }
 
 .container {
-  max-width: 1440px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
   padding: 0 var(--spacing-base);
+  box-sizing: border-box;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -118,7 +124,7 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  padding: 1.6rem 2.5rem;
+  padding: 1.6rem var(--layout-gutter-x);
   display: flex;
   /* 让 logo 与导航作为一条从左到右的水平排布，方便精确控制导航位置 */
   justify-content: flex-start;
@@ -275,6 +281,69 @@ body {
   color: #FF391E;
 }
 
+/* Contact 旁小型提示：DOM 挂在 .nav-link 内（与 Projects/About 同为 nav 的 flex 子项），避免外包 span 破坏顶栏垂直对齐；.is-visible 由 JS 控制 */
+.nav-contact-hint {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.7rem;
+  font-family: 'Anuphan', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(248, 248, 248, 0.95);
+  white-space: nowrap;
+  background: rgba(18, 18, 18, 0.94);
+  border: 1px solid rgba(160, 160, 160, 0.38);
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s var(--ease), visibility 0.28s;
+  pointer-events: none;
+  z-index: 120;
+}
+/* 指向上方 Contact 的小三角（外灰描边 + 内填色） */
+.nav-contact-hint::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  border-width: 0 7px 7px 7px;
+  border-style: solid;
+  border-color: transparent transparent rgba(160, 160, 160, 0.38) transparent;
+}
+.nav-contact-hint::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  margin-bottom: -1px;
+  border-width: 0 6px 6px 6px;
+  border-style: solid;
+  border-color: transparent transparent rgba(18, 18, 18, 0.94) transparent;
+}
+.nav-contact-hint.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+.nav-bar.is-over-light .nav-contact-hint {
+  background: rgba(255, 255, 255, 0.96);
+  color: rgba(24, 24, 24, 0.9);
+  border-color: rgba(150, 150, 150, 0.4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+.nav-bar.is-over-light .nav-contact-hint::before {
+  border-color: transparent transparent rgba(150, 150, 150, 0.45) transparent;
+}
+.nav-bar.is-over-light .nav-contact-hint::after {
+  border-color: transparent transparent rgba(255, 255, 255, 0.96) transparent;
+}
+
 /* Main - 保证在倾斜背景之上 */
 main {
   position: relative;
@@ -400,9 +469,11 @@ main {
   display: grid;
   grid-template-columns: 1fr 320px;
   gap: 4rem;
-  max-width: 1280px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
   align-items: start;
+  box-sizing: border-box;
 }
 .about-main {
   display: grid;
@@ -704,9 +775,11 @@ main {
 
 /* About Section (index 等页复用) */
 .about-section {
-  padding: 10rem 2rem;
-  max-width: 1100px;
+  padding: 10rem clamp(1.25rem, 4vw, 3rem);
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
+  box-sizing: border-box;
   opacity: 0;
   transform: translateY(50px);
   transition: opacity 0.9s var(--ease), transform 0.9s var(--bezzy);
@@ -786,14 +859,16 @@ main {
 /* Showreel */
 .showreel-wrap {
   position: relative;
-  margin: 0 2rem 6rem;
+  width: 100%;
+  max-width: none;
   aspect-ratio: 16/9;
-  max-width: 1200px;
+  margin: 0 clamp(1rem, 4vw, 2.5rem) 6rem;
   margin-left: auto;
   margin-right: auto;
   margin-bottom: 6rem;
   overflow: hidden;
   border-radius: 4px;
+  box-sizing: border-box;
 }
 .showreel-placeholder {
   width: 100%;
@@ -830,12 +905,18 @@ main {
 /* Projects */
 .projects {
   padding: 4rem 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+body.page-home .projects {
+  padding-top: 1.5rem;
 }
 .project-card {
   min-height: 100vh;
   display: flex;
   align-items: center;
-  padding: 7rem 2rem;
+  padding: 7rem clamp(1.25rem, 4vw, 3.5rem);
   position: relative;
   overflow: hidden;
   opacity: 0;
@@ -915,8 +996,9 @@ main {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1200px;
+  max-width: none;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 .project-scroll-text {
   font-family: 'Angie Atore', 'AngieAtore', var(--font-pixel);
@@ -1059,9 +1141,10 @@ main {
   /* 行距（垂直）≈ 140px，列距（水平）保持原来的 1.1rem */
   row-gap: 140px;
   column-gap: 1.1rem;
-  /* 放宽整体宽度，让左右留白更少一点 */
-  max-width: 1400px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 .archive-item {
   position: relative;
@@ -1212,7 +1295,15 @@ main {
   font-size: 1rem;
   font-family: inherit;
 }
-.form-group textarea { min-height: 100px; resize: vertical; }
+.form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+  font-size: 0.875rem;
+}
+.form-group textarea::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+  opacity: 1;
+}
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
@@ -1316,7 +1407,7 @@ main {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 1.6rem 2.5rem;
+  padding: 1.6rem var(--layout-gutter-x);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1413,34 +1504,40 @@ main {
 }
 .project-detail-close:hover { opacity: 1; }
 .project-detail-content {
-  max-width: 960px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  max-width: none;
   width: 100%;
   min-height: 0;
   max-height: calc(100vh - 7rem);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-/* 自动轮播：用 JS 改内部 translate，不用 scrollTop（Safari / 部分 WebKit 下 programmatic scroll 易失效） */
-.project-detail-content--autoscroll {
   overflow: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  touch-action: none;
-  overscroll-behavior: contain;
+  box-sizing: border-box;
 }
-.project-detail-content--autoscroll::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-/* 两段相同内容首尾相接，用于无缝循环 */
-.project-detail-autoscroll {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+/* 滚动只发生在此层：宽度≈内容白区（约 70vw），滑条贴在图片右缘，不占满整屏 */
+.project-detail-body-scroll {
   width: 100%;
-  will-change: transform;
-  backface-visibility: hidden;
+  max-width: min(60rem, 70vw);
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+.project-detail-body-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.project-detail-body-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.project-detail-body-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 100px;
+}
+.project-detail-body-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 .project-detail-stack {
   display: flex;
@@ -1450,6 +1547,15 @@ main {
   padding-bottom: 0;
   flex-shrink: 0;
 }
+.project-detail-breakdown {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-bottom: 0.5rem;
+  box-sizing: border-box;
+}
 .project-detail-figure {
   margin: 0;
   width: 100%;
@@ -1458,6 +1564,7 @@ main {
 .project-detail-content img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
   border-radius: 0;
 }
@@ -1514,6 +1621,18 @@ body.page-home {
   font-family: var(--font-pixel);
 }
 
+body.page-home .hero-headline {
+  margin-top: 2.75rem;
+}
+body.page-home .hero-center,
+body.page-home .showreel-block {
+  min-height: clamp(228px, min(calc(var(--hero-showreel-mask, 220px) * 1.25 + 3.65rem), 34vh), 400px);
+}
+body.page-home .hero-headline,
+body.page-home .hero-skills {
+  transform: translateY(calc(-24px - 40px - 8rem - 2.75rem + 1.2rem));
+}
+
 /* Hero Grid — 中间内容区加宽，减少大屏（如 1710px）两侧过黑、中间挤窄 */
 .hero-grid {
   --hero-showreel-mask: min(220px, 32vw);
@@ -1521,17 +1640,32 @@ body.page-home {
   display: grid;
   /* 四列：SHIQIHU / DESIGN& / WHAT / MY HONOR 四个独立区块，下方左为标题、右为技能条 */
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: auto auto 1fr auto auto;
+  /* 中间行不要用 1fr：否则会吃掉 min-height 下几乎全部剩余高度，蒙版又在整栅格垂直居中，H 会远离上方文案 */
+  grid-template-rows: auto auto auto auto;
   grid-template-areas:
     "left     mid-left  what    honor"
     "left     mid-left  what    honor"
     "center   center    center  center"
     "headline headline  headline skills";
+  align-content: start;
   gap: 2rem;
-  padding: 6rem clamp(1.25rem, 3vw, 2.75rem) 4rem;
+  padding: 6rem var(--layout-gutter-x) 4rem;
   min-height: 100vh;
-  max-width: min(1680px, 96vw);
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* 首页：写在通用 .hero-grid 之后，确保 min-height 不被 100vh 撑高；大标题用 transform 上移但不占布局，用负 margin 收紧底部黑区 */
+body.page-home .hero-grid {
+  gap: 1.65rem;
+  padding-top: 5.5rem;
+  padding-bottom: var(--edge-footer-bar-block);
+  min-height: 0;
+  min-height: auto;
+  /* 与 .hero-headline / .hero-skills 的 translateY 同值，抵消“视觉上移、占位不变”的多余高度 */
+  margin-bottom: calc(-24px - 40px - 8rem - 2.75rem + 1.2rem);
 }
 @media (min-width: 1440px) {
   .hero-grid {
@@ -1684,11 +1818,12 @@ body.page-home {
   align-self: stretch;
   position: relative;
   margin-top: -1rem;
-  /* 给 PLAY 按钮的 % 定位提供稳定参照，避免 Safari / 不同行高计算下高度塌陷 */
-  min-height: clamp(320px, 46vh, 560px);
+  /* 随蒙版略涨，但用 min(..., 42vh) 封顶：纯 calc ~430px 会在很多高度上大于旧版 46vh，中间行变高会把垂直居中的 H 往下顶 */
+  min-height: clamp(240px, min(calc(var(--hero-showreel-mask, 220px) * 1.35 + 4.25rem), 42vh), 500px);
   display: flex;
   align-items: stretch;
   justify-content: center;
+  pointer-events: none;
 }
 .hero-video-underlay {
   position: relative;
@@ -1701,11 +1836,17 @@ body.page-home {
 /* 与底图保持相近的上移距离，避免过于拥挤；且内部 span 顶部对齐 */
 .hero-left,
 .hero-mid-left,
-.hero-center,
-.hero-headline {
+.hero-center {
   position: relative;
   z-index: 1;
   transform: translateY(-24px);
+}
+/* 底部大标题与右侧技能条同位移，与 showreel 上移（8rem 等）一起动 */
+.hero-headline,
+.hero-skills {
+  position: relative;
+  z-index: 1;
+  transform: translateY(calc(-24px - 40px - 8rem));
 }
 
 /* 左侧两块（SHIQIHU / DESIGN&）整体稍微再往下移一点，让与下面一行的整体间距更自然 */
@@ -1718,23 +1859,27 @@ body.page-home {
   z-index: 1;
   flex: 1;
   width: 100%;
-  min-height: clamp(320px, 46vh, 560px);
+  min-height: clamp(240px, min(calc(var(--hero-showreel-mask, 220px) * 1.35 + 4.25rem), 42vh), 500px);
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
 }
 .showreel-video-shell {
   position: absolute;
   inset: 0;
+  z-index: 0;
   overflow: hidden;
+  /* 蒙版与 blend 自成一层；按钮在 .hero-video-underlay 内与其并列，避免被压在下层 */
+  isolation: isolate;
   /* 用 logo 形状做蒙版：视频只在 logo 区域内可见，其余被裁剪 */
   mask-image: url('../images/showreel-mask.svg');
   mask-size: var(--hero-showreel-mask, min(220px, 32vw));
-  mask-position: center center;
+  mask-position: center calc(50% - 8rem + 1.2rem);
   mask-repeat: no-repeat;
   -webkit-mask-image: url('../images/showreel-mask.svg');
   -webkit-mask-size: var(--hero-showreel-mask, min(220px, 32vw));
-  -webkit-mask-position: center center;
+  -webkit-mask-position: center calc(50% - 8rem + 1.2rem);
   -webkit-mask-repeat: no-repeat;
 }
 
@@ -1792,19 +1937,23 @@ body.page-home {
   background-position: center;
   background-size: contain;
   filter: grayscale(0.1) brightness(1.1);
-  /* LOGO 再向上约 8px，为下方按钮留出更多空间 */
-  transform: translateY(calc(-4% - 8px));
+  /* 与 .showreel-video-shell 的 mask-position 上移量对齐 */
+  transform: translateY(calc(-4% - 8px - 8rem + 1.2rem));
   /* 仅保留 logo 形状的淡淡描边，不遮挡下方视频；视频已通过 mask 在 logo 形状内显示 */
   opacity: 0.25;
   mix-blend-mode: overlay;
 }
-/* 与 --hero-showreel-mask 同宽对齐，避免 Mac / 不同视口下 260px 与 220px 混用导致错位 */
+/* 与蒙版同容器：水平/垂直都用 50% + --hero-showreel-mask 推导，避免 bottom+vh 与 mask+vw 混用导致分辨率一变就飘 */
 .play-showreel-btn {
   position: absolute;
+  z-index: 20;
+  isolation: isolate;
+  mix-blend-mode: normal;
+  pointer-events: auto;
   left: calc(50% + (var(--hero-showreel-mask, min(220px, 32vw)) / 2) + 0.75rem);
-  bottom: clamp(12%, 18vh, 28%);
-  top: auto;
-  transform: translate(-50%, 0) translate(var(--follow-x, 0), var(--follow-y, 0));
+  top: calc(50% + (var(--hero-showreel-mask, min(220px, 32vw)) * 0.14) - 8rem + 1.95rem);
+  bottom: auto;
+  transform: translate(-50%, -50%) translate(var(--follow-x, 0), var(--follow-y, 0));
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -1837,8 +1986,9 @@ body.page-home {
 @media (max-width: 1024px) {
   .play-showreel-btn {
     left: 50%;
-    bottom: 10%;
-    transform: translate(-50%, 0) translate(var(--follow-x, 0), var(--follow-y, 0));
+    top: calc(50% + (var(--hero-showreel-mask, min(220px, 32vw)) * 0.22) - 8rem + 1.95rem);
+    bottom: auto;
+    transform: translate(-50%, -50%) translate(var(--follow-x, 0), var(--follow-y, 0));
   }
 }
 .play-icon {
@@ -1888,8 +2038,6 @@ body.page-home {
   align-self: end;
   display: flex;
   justify-content: flex-end;
-  /* 上移幅度略减小（约 40px），避免过高 */
-  transform: translateY(-40px);
 }
 .skills-strip {
   display: flex;
@@ -2018,48 +2166,18 @@ body.page-home {
   flex-direction: column;
   justify-content: flex-end;
 }
-.talk-hero {
-  position: relative;
-}
-.talk-hero__title {
-  font-family: var(--font-pixel);
-  /* 纯 vw 在窄屏/不同浏览器对滚动条计入方式不同时会整体偏小；用 clamp 保底字号 */
-  font-size: clamp(4.25rem, 7.5vw + 1.5rem, 9rem);
-  font-weight: 900;
-  line-height: 1.1;
-  margin: 0 0 2.5rem;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.talk-hero__arrow {
-  font-size: clamp(3rem, 5.5vw + 0.75rem, 6.5rem);
-  font-weight: 300;
-}
-.talk-footer-graphic {
-  width: 100%;
-  height: 200px;
-  background: rgba(0,0,0,0.05);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: rgba(0,0,0,0.35);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
 .talk-section-brand-logo {
   /* 用你做好的 PORTFOLIO SVG 直接贴上 */
   display: block;
   position: relative;
-  /* 上限用 px 对齐设计稿；宽度仍随视口，但不再用接近 100vw 的极大系数，减少浏览器间差异 */
-  width: min(1680px, 96vw);
+  width: 100%;
   height: auto;
   max-width: none;
-  left: 50%;
+  left: auto;
+  box-sizing: border-box;
   /* 稍微整体上移，避免贴近下方白边 */
-  transform: translate(-50%, -4px);
-  margin: 3rem 0 0;
+  transform: translateY(-4px);
+  margin: 0;
 }
 
 /* Footer Studio - 黄色区块上移，滑到底时白多黄少（约 2/3 白 1/3 黄） */

@@ -24,7 +24,7 @@
     <nav class="nav-links-inline">
       <a href="index.html" class="nav-link is-active">Projects</a>
       <a href="about.html" class="nav-link">About</a>
-      <a href="contact.html" class="nav-link">Contact</a>
+      <a href="contact.html" class="nav-link" aria-describedby="navContactHint">Contact<span class="nav-contact-hint" id="navContactHint" role="tooltip" aria-hidden="true">可以跟我发邮件噢~</span></a>
     </nav>
   </header>
 
@@ -40,6 +40,11 @@
             <div class="showreel-mask-surface"></div>
           </div>
         </div>
+        <!-- 在 .hero-video-underlay 上与 .showreel-video-shell 并列，避免 shell 内 mix-blend-mode / ::before 盖住按钮 -->
+        <button type="button" class="play-showreel-btn">
+          <span class="play-icon"></span>
+          Play Showreel
+        </button>
       </div>
 
       <section class="hero-left">
@@ -81,13 +86,8 @@
         </div>
       </section>
 
-      <section class="hero-center">
-        <div class="showreel-block">
-          <button class="play-showreel-btn">
-            <span class="play-icon"></span>
-            Play Showreel
-          </button>
-        </div>
+      <section class="hero-center" aria-hidden="true">
+        <div class="showreel-block"></div>
       </section>
 
       <section class="hero-headline">
@@ -133,18 +133,46 @@
             <span class="project-scroll-inner">RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • </span>
           </div>
           <div class="project-tags">
-            <span class="project-tag">SaaS App</span>
-            <span class="project-tag">Research</span>
-            <span class="project-tag">Strategy</span>
-            <span class="project-tag">Design Direction</span>
             <span class="project-tag">Branding</span>
-            <span class="project-tag">3D</span>
-            <span class="project-tag">UX/UI</span>
-            <span class="project-tag">React</span>
-            <span class="project-tag">Nextjs</span>
+            <span class="project-tag">Retouching</span>
+            <span class="project-tag">Strategy</span>
+            <span class="project-tag">Negative Space</span>
+            <span class="project-tag">AI-Assisted</span>
+            <span class="project-tag">Photography</span>
           </div>
           <div class="project-actions">
-            <button class="quick-breakdown-btn" data-project="finkee">
+            <button type="button" class="quick-breakdown-btn" data-project="finkee">
+              <span class="quick-breakdown-btn__icon"></span>
+              <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1b: 同款第二屏；Quick Breakdown 用 project0 图（11～17），与首屏 finkee（05～10）区分 -->
+      <article class="project-card" data-project="project0">
+        <div class="project-bg">
+          <img
+            src="assets/images/0.png"
+            alt="Project visual"
+          />
+        </div>
+        <div class="project-content">
+          <div class="project-scroll-text">
+            <span class="project-scroll-inner">RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • </span>
+            <span class="project-scroll-inner">RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • RINNAI BLANK SERIES AI-ASSISTED IMAGE REFINEMENT • </span>
+          </div>
+          <div class="project-tags">
+            <span class="project-tag">Branding</span>
+            <span class="project-tag">Style Transfer</span>
+            <span class="project-tag">Generative AI</span>
+            <span class="project-tag">Human Assistance</span>
+            <span class="project-tag">Retouching</span>
+            <span class="project-tag">Holiday Poster</span>
+            <span class="project-tag">Workflow</span>
+          </div>
+          <div class="project-actions">
+            <button type="button" class="quick-breakdown-btn" data-project="project0">
               <span class="quick-breakdown-btn__icon"></span>
               <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
             </button>
@@ -166,16 +194,16 @@
             <span class="project-scroll-inner">BLOCK AI WEB OPTIMIZATION • BLOCK AI WEB OPTIMIZATION • BLOCK AI WEB OPTIMIZATION • BLOCK AI WEB OPTIMIZATION • </span>
           </div>
           <div class="project-tags">
-            <span class="project-tag">Gaming</span>
-            <span class="project-tag">Web3</span>
-            <span class="project-tag">Strategy</span>
-            <span class="project-tag">UX</span>
-            <span class="project-tag">React</span>
-            <span class="project-tag">Nextjs</span>
-            <span class="project-tag">Framer</span>
+            <span class="project-tag">Spline</span>
+            <span class="project-tag">Motion</span>
+            <span class="project-tag">Parallax</span>
+            <span class="project-tag">Web</span>
+            <span class="project-tag">UI</span>
+            <span class="project-tag">3D</span>
+            <span class="project-tag">Visual Effects</span>
           </div>
           <div class="project-actions">
-            <button class="quick-breakdown-btn" data-project="otherside">
+            <button type="button" class="quick-breakdown-btn" data-project="otherside">
               <span class="quick-breakdown-btn__icon"></span>
               <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
             </button>
@@ -206,7 +234,7 @@
             <span class="project-tag">Globe.GL</span>
           </div>
           <div class="project-actions">
-            <button class="quick-breakdown-btn" data-project="eiger">
+            <button type="button" class="quick-breakdown-btn" data-project="eiger">
               <span class="quick-breakdown-btn__icon"></span>
               <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
             </button>
@@ -227,16 +255,16 @@
             <span class="project-scroll-inner">TAGI PAMPERING PLAN DESIGN • TAGI PAMPERING PLAN DESIGN • TAGI PAMPERING PLAN DESIGN • TAGI PAMPERING PLAN DESIGN • TAGI PAMPERING PLAN DESIGN • TAGI PAMPERING PLAN DESIGN • </span>
           </div>
           <div class="project-tags">
-            <span class="project-tag">SaaS App</span>
-            <span class="project-tag">Design Direction</span>
-            <span class="project-tag">Branding</span>
-            <span class="project-tag">3D</span>
-            <span class="project-tag">Nextjs</span>
-            <span class="project-tag">Supabase</span>
-            <span class="project-tag">Stripe</span>
+            <span class="project-tag">Illustration</span>
+            <span class="project-tag">Vector</span>
+            <span class="project-tag">Tagi</span>
+            <span class="project-tag">Series</span>
+            <span class="project-tag">High Saturation</span>
+            <span class="project-tag">Brand Design</span>
+            <span class="project-tag">Graphic</span>
           </div>
           <div class="project-actions">
-            <button class="quick-breakdown-btn" data-project="supervoice">
+            <button type="button" class="quick-breakdown-btn" data-project="supervoice">
               <span class="quick-breakdown-btn__icon"></span>
               <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
             </button>
@@ -258,13 +286,17 @@
             <span class="project-scroll-inner">OKee Outdoor Brand IP Character • OKee Outdoor Brand IP Character • OKee Outdoor Brand IP Character • OKee Outdoor Brand IP Character • OKee Outdoor Brand IP Character • OKee Outdoor Brand IP Character • </span>
           </div>
           <div class="project-tags">
-            <span class="project-tag">Healthcare</span>
-            <span class="project-tag">eCommerce</span>
-            <span class="project-tag">UX</span>
-            <span class="project-tag">Prototyping</span>
+            <span class="project-tag">Illustration</span>
+            <span class="project-tag">Vector</span>
+            <span class="project-tag">Outdoor</span>
+            <span class="project-tag">Series</span>
+            <span class="project-tag">B&amp;W Texture</span>
+            <span class="project-tag">Brand Design</span>
+            <span class="project-tag">Graphic</span>
+            <span class="project-tag">IP Design</span>
           </div>
           <div class="project-actions">
-            <button class="quick-breakdown-btn" data-project="retreater">
+            <button type="button" class="quick-breakdown-btn" data-project="retreater">
               <span class="quick-breakdown-btn__icon"></span>
               <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
             </button>
@@ -286,15 +318,16 @@
             <span class="project-scroll-inner">GUAN YUAN JI POSTER AND ILLUSTRATION • GUAN YUAN JI POSTER AND ILLUSTRATION • GUAN YUAN JI POSTER AND ILLUSTRATION • GUAN YUAN JI POSTER AND ILLUSTRATION • GUAN YUAN JI POSTER AND ILLUSTRATION • GUAN YUAN JI POSTER AND ILLUSTRATION • </span>
           </div>
           <div class="project-tags">
-            <span class="project-tag">Design Direction</span>
-            <span class="project-tag">Branding</span>
-            <span class="project-tag">3D</span>
-            <span class="project-tag">React</span>
-            <span class="project-tag">Gatsby</span>
-            <span class="project-tag">Threejs</span>
+            <span class="project-tag">Illustration</span>
+            <span class="project-tag">New Chinese Style</span>
+            <span class="project-tag">PS</span>
+            <span class="project-tag">Series</span>
+            <span class="project-tag">Red-Green Palette</span>
+            <span class="project-tag">Brand Design</span>
+            <span class="project-tag">Graphic</span>
           </div>
           <div class="project-actions">
-            <button class="quick-breakdown-btn" data-project="photoscoper">
+            <button type="button" class="quick-breakdown-btn" data-project="photoscoper">
               <span class="quick-breakdown-btn__icon"></span>
               <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
             </button>
@@ -317,14 +350,14 @@
             <span class="project-scroll-inner">LOGO AND FONT DESIGN • LOGO AND FONT DESIGN • LOGO AND FONT DESIGN • LOGO AND FONT DESIGN • LOGO AND FONT DESIGN • LOGO AND FONT DESIGN • </span>
           </div>
           <div class="project-tags">
-            <span class="project-tag">Agency</span>
-            <span class="project-tag">React</span>
-            <span class="project-tag">Gatsby</span>
-            <span class="project-tag">WebGL</span>
-            <span class="project-tag">Conversational Form</span>
+            <span class="project-tag">Font Design</span>
+            <span class="project-tag">Logo</span>
+            <span class="project-tag">Illustration Style</span>
+            <span class="project-tag">Chinese</span>
+            <span class="project-tag">English</span>
           </div>
           <div class="project-actions">
-            <button class="quick-breakdown-btn" data-project="liquidcrystal">
+            <button type="button" class="quick-breakdown-btn" data-project="liquidcrystal">
               <span class="quick-breakdown-btn__icon"></span>
               <span class="quick-breakdown-btn__label">QUICK BREAKDOWN</span>
             </button>
@@ -348,7 +381,16 @@
         <div class="archive-item"><img class="archive-item-img" data-archive-index="13" alt="Archive 13" /><div class="placeholder">13</div></div>
         <div class="archive-item"><img class="archive-item-img" data-archive-index="6" alt="Archive 6" /><div class="placeholder">6</div></div>
         <div class="archive-item"><img class="archive-item-img" data-archive-index="7" alt="Archive 7" /><div class="placeholder">7</div></div>
-        <div class="archive-item"><img class="archive-item-img" data-archive-index="8" alt="Archive 8" /><div class="placeholder">8</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="29" alt="Archive 29" /><div class="placeholder">29</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="30" alt="Archive 30" /><div class="placeholder">30</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="31" alt="Archive 31" /><div class="placeholder">31</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="32" alt="Archive 32" /><div class="placeholder">32</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="33" alt="Archive 33" /><div class="placeholder">33</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="35" alt="Archive 35" /><div class="placeholder">35</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="36" alt="Archive 36" /><div class="placeholder">36</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="39" alt="Archive 39" /><div class="placeholder">39</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="41" alt="Archive 41" /><div class="placeholder">41</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="42" alt="Archive 42" /><div class="placeholder">42</div></div>
         <div class="archive-item"><img class="archive-item-img" data-archive-index="9" alt="Archive 9" /><div class="placeholder">9</div></div>
         <div class="archive-item"><img class="archive-item-img" data-archive-index="10" alt="Archive 10" /><div class="placeholder">10</div></div>
         <div class="archive-item"><img class="archive-item-img" data-archive-index="11" alt="Archive 11" /><div class="placeholder">11</div></div>
@@ -365,22 +407,20 @@
         <div class="archive-item"><img class="archive-item-img" data-archive-index="22" alt="Archive 22" /><div class="placeholder">22</div></div>
         <div class="archive-item"><img class="archive-item-img" data-archive-index="23" alt="Archive 23" /><div class="placeholder">23</div></div>
         <div class="archive-item"><img class="archive-item-img" data-archive-index="24" alt="Archive 24" /><div class="placeholder">24</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="25" alt="Archive 25" /><div class="placeholder">25</div></div>
+        <div class="archive-item"><img class="archive-item-img" data-archive-index="27" alt="Archive 27" /><div class="placeholder">27</div></div>
       </div>
     </section>
 
     <div class="talk-section-wrap">
       <section class="talk-section" id="talkSection">
         <div class="talk-section-inner">
-        <div class="talk-hero">
-          <h1 class="talk-hero__title">Let's Talk <span class="talk-hero__arrow">→</span></h1>
-          <div class="talk-footer-graphic">Graphic placeholder</div>
+          <img
+            class="talk-section-brand-logo"
+            src="assets/images/talk-brand-haptic.svg"
+            alt="Portfolio"
+          />
         </div>
-        <img
-          class="talk-section-brand-logo"
-          src="assets/images/talk-brand-haptic.svg"
-          alt="Portfolio"
-        />
-      </div>
       </section>
     </div>
   </main>

@@ -22,6 +22,40 @@
     }, 150);
   }
 
+  // Contact 旁提示：Loading 结束后再显示，约 3 秒自动消失（与悬停无关）
+  (function () {
+    var HINT_MS = 3000;
+    function runContactNavHint() {
+      var hints = document.querySelectorAll('.nav-contact-hint');
+      if (!hints.length) return;
+      hints.forEach(function (el) {
+        el.classList.add('is-visible');
+        el.setAttribute('aria-hidden', 'false');
+      });
+      setTimeout(function () {
+        hints.forEach(function (el) {
+          el.classList.remove('is-visible');
+          el.setAttribute('aria-hidden', 'true');
+        });
+      }, HINT_MS);
+    }
+    function scheduleWhenReady() {
+      var loadingEl = document.getElementById('loading');
+      if (loadingEl && !loadingEl.classList.contains('hidden')) {
+        setTimeout(scheduleWhenReady, 100);
+        return;
+      }
+      runContactNavHint();
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(scheduleWhenReady, 80);
+      });
+    } else {
+      setTimeout(scheduleWhenReady, 80);
+    }
+  })();
+
   // 顶栏随背景切换：深色区白+黄，浅色区黑+黄
   var navBar = document.querySelector('.header.nav-bar');
   var edgeFooterBar = document.querySelector('.edge-footer-bar');
@@ -223,16 +257,19 @@
     }, { passive: true });
   })();
 
-  // Scroll-triggered visibility
-  var observerOpts = { threshold: 0.2, rootMargin: '0px 0px -50px 0px' };
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) entry.target.classList.add('visible');
+  // Scroll-triggered visibility（项目卡单独放宽：最后一张否则易因 threshold / rootMargin 长期 opacity:0）
+  function observeVisible(selector, opts) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, opts);
+    document.querySelectorAll(selector).forEach(function (el) {
+      obs.observe(el);
     });
-  }, observerOpts);
-  document.querySelectorAll('.about-section, .statement-text, .project-card').forEach(function (el) {
-    observer.observe(el);
-  });
+  }
+  observeVisible('.project-card', { threshold: 0.08, rootMargin: '0px' });
+  observeVisible('.about-section, .statement-text', { threshold: 0.2, rootMargin: '0px 0px -50px 0px' });
 
   // Archive：根据 assets/images/archive/{n}.* 自动匹配图片扩展名（png/jpg/webp/svg 等）
   (function () {
@@ -368,32 +405,35 @@
     updateArchiveParallax();
   })();
 
-  // Play Showreel 按钮：悬停时带一定距离的鼠标跟随
-  var showreelBlock = document.querySelector('.page-home .showreel-block');
+  // Play Showreel：仅鼠标在按钮上时更新跟随目标；离开时目标归零，由缓动平滑带回（尾随收回）
   var playShowreelBtn = document.querySelector('.page-home .play-showreel-btn');
   var showreelOverlay = document.getElementById('showreelOverlay');
   var showreelOverlayClose = document.getElementById('showreelCloseBtn');
   var showreelOverlayVideo = document.getElementById('showreelOverlayVideo');
 
-  if (showreelBlock && playShowreelBtn) {
+  if (playShowreelBtn) {
     var followX = 0, followY = 0;
     var targetFollowX = 0, targetFollowY = 0;
-    var followEase = 0.16;
-    var followStrength = 2;
-    var isOverBlock = false;
+    var followEase = 0.12;
+    /* 离开按钮后归零时用更小系数，收得慢、尾随位移更明显 */
+    var followEaseReturn = 0.055;
+    var followStrength = 3;
+    var isShowreelHover = false;
 
     function updateFollow() {
-      followX += (targetFollowX - followX) * followEase;
-      followY += (targetFollowY - followY) * followEase;
+      var ease = isShowreelHover ? followEase : followEaseReturn;
+      followX += (targetFollowX - followX) * ease;
+      followY += (targetFollowY - followY) * ease;
       playShowreelBtn.style.setProperty('--follow-x', followX + 'px');
       playShowreelBtn.style.setProperty('--follow-y', followY + 'px');
       requestAnimationFrame(updateFollow);
     }
     requestAnimationFrame(updateFollow);
 
-    showreelBlock.addEventListener('mousemove', function (e) {
-      isOverBlock = true;
-      var blockRect = showreelBlock.getBoundingClientRect();
+    playShowreelBtn.addEventListener('mouseenter', function () {
+      isShowreelHover = true;
+    });
+    playShowreelBtn.addEventListener('mousemove', function (e) {
       var btnRect = playShowreelBtn.getBoundingClientRect();
       var btnCenterX = btnRect.left + btnRect.width / 2;
       var btnCenterY = btnRect.top + btnRect.height / 2;
@@ -402,8 +442,8 @@
       targetFollowX = dx * followStrength;
       targetFollowY = dy * followStrength;
     });
-    showreelBlock.addEventListener('mouseleave', function () {
-      isOverBlock = false;
+    playShowreelBtn.addEventListener('mouseleave', function () {
+      isShowreelHover = false;
       targetFollowX = 0;
       targetFollowY = 0;
     });
@@ -633,193 +673,98 @@
     });
   }
 
-  // Project Quick Breakdown overlay（多图纵向自动匀速滚动 + 无缝循环，无滚动条）
-  var projectDetailAutoScrollRaf = null;
-  var projectDetailAutoScrollLastT = 0;
-  /** translate 累计偏移（Safari 等对 overflow:hidden 容器改 scrollTop 不可靠，改用 transform） */
-  var projectDetailScrollOffset = 0;
-  /** 像素/秒，数值越大滚得越快 */
-  var PROJECT_DETAIL_AUTOSCROLL_PX_PER_SEC = 80;
+  // Project Quick Breakdown overlay（滚轮/触控正常滚动；单列图片，不再 RAF 自动滚）
   var projectDetail = document.getElementById('projectDetail');
   var projectDetailBody = document.getElementById('projectDetailBody');
   var projectDetailClose = document.getElementById('projectDetailClose');
   var quickButtons = document.querySelectorAll('.quick-breakdown-btn');
 
-  function stopProjectDetailAutoScroll() {
-    if (projectDetailAutoScrollRaf !== null) {
-      cancelAnimationFrame(projectDetailAutoScrollRaf);
-      projectDetailAutoScrollRaf = null;
-    }
-  }
-
-  function resetProjectDetailScrollVisual() {
-    projectDetailScrollOffset = 0;
+  function resetProjectDetailScroll() {
     if (!projectDetailBody) return;
-    var inner = projectDetailBody.querySelector('.project-detail-autoscroll');
-    if (inner) inner.style.transform = '';
-    projectDetailBody.scrollTop = 0;
-  }
-
-  function getProjectDetailLoopHeight() {
-    if (!projectDetailBody) return 0;
-    var root = projectDetailBody.querySelector('.project-detail-autoscroll');
-    if (!root) return 0;
-    /* 用第一叠栈的真实高度，避免部分浏览器里 dup.offsetTop 相对 offsetParent 算错 → loopH 恒为 0 → 永远不滚 */
-    var first = root.querySelector('.project-detail-stack:not(.project-detail-stack--dup)');
-    if (first) {
-      var h = first.offsetHeight || first.getBoundingClientRect().height || 0;
-      if (h >= 1) return Math.max(1, Math.round(h));
-    }
-    var dup = root.querySelector('.project-detail-stack--dup');
-    return dup ? dup.offsetTop : 0;
-  }
-
-  function projectDetailAutoScrollFrame(time) {
-    if (!projectDetail || !projectDetail.classList.contains('active') || !projectDetailBody) {
-      stopProjectDetailAutoScroll();
-      return;
-    }
-    if (!projectDetailBody.classList.contains('project-detail-content--autoscroll')) {
-      stopProjectDetailAutoScroll();
-      return;
-    }
-    var inner = projectDetailBody.querySelector('.project-detail-autoscroll');
-    if (!inner) {
-      stopProjectDetailAutoScroll();
-      return;
-    }
-    var loopH = getProjectDetailLoopHeight();
-    if (loopH < 8) {
-      projectDetailAutoScrollRaf = requestAnimationFrame(projectDetailAutoScrollFrame);
-      return;
-    }
-    if (!projectDetailAutoScrollLastT) projectDetailAutoScrollLastT = time;
-    var dt = (time - projectDetailAutoScrollLastT) / 1000;
-    if (dt > 0.25) dt = 0.25;
-    projectDetailAutoScrollLastT = time;
-    projectDetailScrollOffset += PROJECT_DETAIL_AUTOSCROLL_PX_PER_SEC * dt;
-    if (projectDetailScrollOffset >= loopH) {
-      projectDetailScrollOffset -= loopH;
-    }
-    inner.style.transform = 'translate3d(0,' + -projectDetailScrollOffset + 'px,0)';
-    projectDetailAutoScrollRaf = requestAnimationFrame(projectDetailAutoScrollFrame);
-  }
-
-  function startProjectDetailAutoScroll() {
-    stopProjectDetailAutoScroll();
-    if (!projectDetailBody || !projectDetailBody.querySelector('.project-detail-autoscroll')) return;
-    if (!projectDetail || !projectDetail.classList.contains('active')) return;
-    void projectDetailBody.offsetHeight;
-    projectDetailAutoScrollLastT = 0;
-    resetProjectDetailScrollVisual();
-    var inner = projectDetailBody.querySelector('.project-detail-autoscroll');
-    if (inner) inner.style.transform = 'translate3d(0,0,0)';
-    projectDetailAutoScrollRaf = requestAnimationFrame(projectDetailAutoScrollFrame);
-  }
-
-  /** 已在滚动时不要 reset；仅当 RAF 未跑且高度已就绪时补启动（给 Mac Safari 等晚布局用） */
-  function nudgeProjectDetailAutoScroll() {
-    if (!projectDetailBody || !projectDetail || !projectDetail.classList.contains('active')) return;
-    if (!projectDetailBody.classList.contains('project-detail-content--autoscroll')) return;
-    void projectDetailBody.offsetHeight;
-    if (getProjectDetailLoopHeight() < 8) return;
-    if (projectDetailAutoScrollRaf !== null) return;
-    projectDetailAutoScrollLastT = 0;
-    projectDetailAutoScrollRaf = requestAnimationFrame(projectDetailAutoScrollFrame);
-  }
-
-  function scheduleProjectDetailAutoScrollAfterImages() {
-    if (!projectDetailBody) return;
-    var imgs = projectDetailBody.querySelectorAll('.project-detail-autoscroll img');
-    var pending = imgs.length;
-    if (pending === 0) {
-      startProjectDetailAutoScroll();
-      return;
-    }
-    function done() {
-      pending -= 1;
-      if (pending <= 0) {
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            void projectDetailBody.offsetHeight;
-            startProjectDetailAutoScroll();
-            setTimeout(nudgeProjectDetailAutoScroll, 150);
-            setTimeout(nudgeProjectDetailAutoScroll, 450);
-          });
-        });
-      }
-    }
-    for (var i = 0; i < imgs.length; i++) {
-      if (imgs[i].complete) {
-        done();
-      } else {
-        imgs[i].addEventListener('load', done, { once: true });
-        imgs[i].addEventListener('error', done, { once: true });
-      }
-    }
-  }
-
-  if (projectDetailBody) {
-    projectDetailBody.addEventListener(
-      'wheel',
-      function (e) {
-        if (projectDetailBody.classList.contains('project-detail-content--autoscroll')) {
-          e.preventDefault();
-        }
-      },
-      { passive: false }
-    );
+    var inner = projectDetailBody.querySelector('.project-detail-body-scroll');
+    if (inner) inner.scrollTop = 0;
+    else projectDetailBody.scrollTop = 0;
   }
 
   function closeProjectDetailOverlay() {
-    stopProjectDetailAutoScroll();
     var pd = document.getElementById('projectDetail');
     if (pd) {
       pd.classList.remove('active');
       document.body.style.overflow = '';
     }
-    if (projectDetailBody) {
-      projectDetailBody.classList.remove('project-detail-content--autoscroll');
-      resetProjectDetailScrollVisual();
-    }
+    resetProjectDetailScroll();
   }
 
   var projectBreakdownImages = {
-    /* 纯 ASCII 路径，避免 Mac Safari 等对中文文件名编码不一致 → 图裂 → 高度 0 → 不滚动 */
+    /* 第一块 Finkee 厨房屏 */
     finkee: [
-      'assets/images/project1/qb-05.png',
-      'assets/images/project1/qb-06.png',
-      'assets/images/project1/qb-07.png',
-      'assets/images/project1/qb-08.png',
-      'assets/images/project1/qb-09.png',
-      'assets/images/project1/qb-10.png'
-    ]
+      'assets/images/project1/作品集3.22-05.jpg',
+      'assets/images/project1/作品集3.22-06.jpg',
+      'assets/images/project1/作品集3.22-07.jpg',
+      'assets/images/project1/作品集3.22-08.jpg',
+      'assets/images/project1/作品集3.22-09.jpg',
+      'assets/images/project1/作品集3.22-10.jpg'
+    ],
+    /* 第二块同款厨房屏（project0），图在 assets/images/project0/ */
+    project0: [
+      'assets/images/project0/作品集3.22-11.jpg',
+      'assets/images/project0/作品集3.22-12.jpg',
+      'assets/images/project0/作品集3.22-13.jpg',
+      'assets/images/project0/作品集3.22-14.jpg',
+      'assets/images/project0/作品集3.22-15.jpg',
+      'assets/images/project0/作品集3.22-16.jpg',
+      'assets/images/project0/作品集3.22-17.jpg'
+    ],
+    otherside: [
+      'assets/images/project2/作品集3.22-19.jpg',
+      'assets/images/project2/作品集3.22-20.jpg'
+    ],
+    supervoice: ['assets/images/project4/作品集3.27-28.jpg'],
+    /* OKee / Retreater 卡片的 Quick Breakdown（图在 assets/images/project5/） */
+    retreater: [
+      'assets/images/project5/作品集3.22-22.jpg',
+      'assets/images/project5/作品集3.22-23.jpg',
+      'assets/images/project5/作品集3.22-24.jpg',
+      'assets/images/project5/作品集3.22-25.jpg',
+      'assets/images/project5/作品集3.22-26.jpg',
+      'assets/images/project5/作品集3.22-27.jpg'
+    ],
+    /* Liquid Crystal（LOGOS / cartoon illustration 屏），图在 assets/images/project7/ */
+    liquidcrystal: [
+      'assets/images/project7/作品集3.22-29.jpg',
+      'assets/images/project7/作品集3.22-30.jpg',
+      'assets/images/project7/作品集3.22-31.jpg'
+    ],
+    /* Photoscoper / 观园记 屏，图在 assets/images/project6/ */
+    photoscoper: ['assets/images/project6/作品集3.27-29.jpg']
   };
 
   var projectDetailDefaultHTML =
     '<div class="project-detail-placeholder">Project detail placeholder</div>' +
     '<p class="project-detail-intro">Project content area — replace with your own images and copy.</p>';
 
-  function buildProjectDetailStackHtml(list, isDup) {
-    var cls = 'project-detail-stack' + (isDup ? ' project-detail-stack--dup' : '');
-    var html =
-      '<div class="' +
-      cls +
-      '"' +
-      (isDup ? ' aria-hidden="true"' : '') +
-      '>';
+  function encodeAssetSrc(src) {
+    if (!src || typeof src !== 'string') return src;
+    var i = src.lastIndexOf('/');
+    if (i < 0) return encodeURI(src);
+    return src.slice(0, i + 1) + encodeURIComponent(src.slice(i + 1));
+  }
+
+  function buildProjectDetailStackHtml(list) {
+    var html = '<div class="project-detail-stack">';
     for (var i = 0; i < list.length; i++) {
-      var src = list[i];
+      var src = encodeAssetSrc(list[i]);
       var n = i + 1;
-      /* 弹层内全部 eager：lazy 在 fixed 层里部分浏览器不触发加载 → 内容高度为 0 */
       html +=
         '<figure class="project-detail-figure">' +
         '<img src="' +
         src +
         '" alt="Quick breakdown ' +
         n +
-        '" loading="eager" fetchpriority="' +
-        (i < 2 ? 'high' : 'low') +
+        '" loading="' +
+        (i < 2 ? 'eager' : 'lazy') +
+        '" fetchpriority="' +
+        (i === 0 ? 'high' : 'low') +
         '" decoding="async">' +
         '</figure>';
     }
@@ -827,30 +772,29 @@
     return html;
   }
 
+  function wrapProjectDetailInner(html) {
+    return '<div class="project-detail-body-scroll">' + html + '</div>';
+  }
+
   function renderProjectDetailBody(projectId) {
     if (!projectDetailBody) return;
-    stopProjectDetailAutoScroll();
     var list = projectBreakdownImages[projectId];
     if (list && list.length) {
-      projectDetailBody.classList.add('project-detail-content--autoscroll');
-      projectDetailBody.innerHTML =
-        '<div class="project-detail-autoscroll">' +
-        buildProjectDetailStackHtml(list, false) +
-        buildProjectDetailStackHtml(list, true) +
-        '</div>';
-      resetProjectDetailScrollVisual();
-      scheduleProjectDetailAutoScrollAfterImages();
+      projectDetailBody.innerHTML = wrapProjectDetailInner(
+        '<div class="project-detail-breakdown">' + buildProjectDetailStackHtml(list) + '</div>'
+      );
+      resetProjectDetailScroll();
       return;
     }
-    projectDetailBody.classList.remove('project-detail-content--autoscroll');
-    projectDetailBody.innerHTML = projectDetailDefaultHTML;
+    projectDetailBody.innerHTML = wrapProjectDetailInner(projectDetailDefaultHTML);
+    resetProjectDetailScroll();
   }
 
   quickButtons.forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       if (!projectDetail) return;
-      var pid = btn.getAttribute('data-project') || '';
+      var pid = (btn.getAttribute('data-project') || '').trim().toLowerCase();
       renderProjectDetailBody(pid);
       projectDetail.classList.add('active');
       document.body.style.overflow = 'hidden';
@@ -868,8 +812,11 @@
     projectDetailClose.addEventListener('click', function () {
       closeProjectDetailOverlay();
     });
+    /* 点遮罩：最外层 padding 区 target 为 projectDetail；中间左右黑区在 content flex 里 target 为 projectDetailBody */
     projectDetail.addEventListener('click', function (e) {
-      if (e.target === projectDetail) {
+      if (!projectDetail.classList.contains('active')) return;
+      var t = e.target;
+      if (t === projectDetail || t === projectDetailBody) {
         closeProjectDetailOverlay();
       }
     });
@@ -981,7 +928,7 @@
     }
   });
 
-  // Let's Talk 区块：绕左下角旋转（不 skew），字体图片不变形，旋出视口的被裁掉
+  // Talk 白底区块：绕左下角旋转（不 skew），旋出视口的被裁掉
   var talkSection = document.getElementById('talkSection');
   var talkWrap = talkSection && talkSection.parentElement;
   var rotateMaxDeg = 12;
